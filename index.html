@@ -285,6 +285,9 @@ function stats(){
  return res;
 }
 const f2=x=>x==null?'—':x.toFixed(2);
+function elNeed(e){const all=Object.values(CAT),n={};all.forEach(c=>{if(c.s&&c.k===e.kind)n[c.s]=0});
+ Object.keys(n).forEach(s=>n[s]=Math.max(0,e.perSemester-all.filter(c=>c.s==s&&c.k==='req').reduce((a,c)=>a+c.e,0)));return n}
+function kindECTS(A,k){const m=new Map();A.forEach(x=>{if(!FAIL.has(x.r.g)&&x.i.k===k)m.set(x.i.key,x.i.e)});return [...m.values()].reduce((a,b)=>a+b,0)}
 function kindSet(A,k){return new Set(A.filter(x=>x.i.k===k&&!FAIL.has(x.r.g)).map(x=>x.i.key))}
 
 /* ---------- render ---------- */
@@ -317,7 +320,7 @@ function renderKpis(){
  if(P.credits)K.push([`${act.dc??0} | ${act.de??0}`,'Credits | ECTS completed']);
  else K.push([`${act.de??0}${P.totalECTS?' of '+P.totalECTS:''}`,'ECTS completed']);
  K.push([`${reg} of ${P.maxSemesters||14}`,'Semesters'],[reqLeft(cov),'Required courses not placed']);
- (P.electives||[]).forEach(e=>K.push([`${kindSet(A,e.kind).size} of ${e.count}`,e.label]));
+ (P.electives||[]).forEach(e=>K.push(e.perSemester?[`${kindECTS(A,e.kind)} of ${Object.values(elNeed(e)).reduce((a,b)=>a+b,0)}`,`${e.label}: ECTS placed`]:[`${kindSet(A,e.kind).size} of ${e.count}`,e.label]));
  $('#kpis').innerHTML=K.map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
 }
 
@@ -415,6 +418,13 @@ function renderPool(){
   if(inner)h+=`<div class="pg"><h4>Year ${y} required</h4>${inner}</div>`;
  }
  (P.electives||[]).forEach(e=>{
+  if(e.perSemester){
+   const need=elNeed(e),tot=Object.values(need).reduce((a,b)=>a+b,0);
+   h+=`<div class="pg"><h4>${esc(e.label)} · ${kindECTS(A,e.kind)} of ${tot} ECTS placed</h4>${e.note?`<p>${esc(e.note)}</p>`:''}</div>`;
+   Object.keys(need).sort((a,b)=>a-b).forEach(s=>{const els=all.filter(c=>c.s==s&&c.k===e.kind),got=els.filter(done).reduce((a,c)=>a+c.e,0),l=els.filter(c=>!done(c)).map(card).join('');
+    h+=`<div class="pg"><h4>Semester ${s} ${esc(e.label.toLowerCase())} · ${got} of ${need[s]} ECTS</h4>${l}</div>`});
+   return;
+  }
   const l=all.filter(c=>c.k===e.kind&&!done(c)).map(card).join('');
   h+=`<div class="pg"><h4>${esc(e.label)} · ${kindSet(A,e.kind).size} of ${e.count}</h4>${e.note?`<p>${esc(e.note)}</p>`:''}${l}</div>`;
  });
