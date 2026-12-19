@@ -15,8 +15,8 @@ A course planner laid out like a transcript. Plan your semesters, track grades a
 - **Summer school and exchange semesters**, including host-university courses recognised as your own.
 - **More than one program** at a time, each in its own tab, for double majors.
 - **Themes:** Retro, Ishtar, Bingsu, Iceberg light and VS Code, with colours from [Monkeytype](https://monkeytype.com), plus the original Orange. Use one theme everywhere, or switch that off to give each program tab its own. Add `?theme=vscode` to the address to try one.
-- **Transcript import:** drop your transcript PDF into Import and your completed semesters and grades fill in. It checks itself by recomputing every term GPA and comparing it with the GPAs printed on the transcript.
-- Plans are saved in your browser. Export and Import move a plan between devices as a JSON file.
+- **Transcript import:** press Import transcript and drop your transcript PDF. The planner finds your program and fills in your completed semesters and grades. It checks itself by recomputing every term GPA and comparing it with the GPAs printed on the transcript. If your program isn't included yet, you still get a working tab built from the transcript.
+- Plans are saved in your browser. Export and Import move a plan between devices as a JSON file. Import also takes a program file, for trying out a new program before it's added here.
 
 ## Programs included
 
@@ -36,6 +36,8 @@ Each program is one JSON file in [`programs/`](programs/). To add yours:
 3. Add the file name to [`programs/index.json`](programs/index.json).
 4. Open the planner and check that your courses show up in the pool.
 
+To try a program file without a local server, drop it into Import in the live planner. It's kept in that browser only.
+
 [`programs/README.md`](programs/README.md) explains every field. Pull requests with new programs are welcome. Please link the official curriculum page in `source`.
 
 ## Transcript import
@@ -47,7 +49,17 @@ It works without per-school setup when the transcript is a digital PDF (not a sc
 - term headings with the academic year and term, like `2025-2026 Fall Semester` or `2024-2025 Yılı Güz Dönemi`
 - one course per line, starting with the course code and followed by its credits and letter grade
 
-Two-column layouts, with two terms side by side, are handled. Courses that aren't in the program file are added as "other" courses, or as equivalents when they're on the program's equivalency list. Tested with IZTECH and Anadolu University transcripts. If yours doesn't import, open an issue with a sample that has your personal details blacked out.
+Two-column layouts, with two terms side by side, are handled. Tested with IZTECH and Anadolu University transcripts. If yours doesn't import, open an issue with a sample that has your personal details blacked out.
+
+**Finding the program.** The planner picks the included program that shares the most course codes with the transcript, using the program name printed on it (like `Program : Makina Mühendisliği`) as a check. Courses that aren't in that program's file are added as "other" courses, or as equivalents when they're on the program's equivalency list or the transcript notes which course they replaced.
+
+**When your program isn't included.** The import still works: it opens a new tab whose course list is the courses on your transcript. GPA, retakes and Custom course work as usual, and the grade scale is picked by checking which one reproduces the GPAs on your transcript. What it can't know is everything you haven't taken yet: upcoming required courses, electives and prerequisites. **The full course list is up to you.** Write a program file for your department as described in [Add your department](#add-your-department), with your school's published curriculum as the source. Then:
+
+1. Drop the program file into Import. A tab for it opens, kept in your browser.
+2. Press Import transcript again. Your transcript now matches the new program.
+3. Remove the transcript-only tab with the button on its yellow notice.
+
+Consider opening a pull request with the file so the next student from your department gets the full list straight away.
 
 ## Run it locally
 

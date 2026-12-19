@@ -2,6 +2,8 @@
 
 Each JSON file here describes one degree program. [`index.json`](index.json) lists the files the planner loads, in tab order.
 
+If your department isn't here, importing your transcript gives you a tab with only the courses you've taken. A program file adds the rest: the courses you still need, electives and prerequisites. Start from your department's official curriculum page and copy one of the existing files. Write course codes as on your transcript, without spaces (`ME201`), so imported grades land on the right courses. You can test your file by dropping it into Import in the live planner before opening a pull request.
+
 ## Fields
 
 | Field | Required | What it is |
@@ -10,6 +12,7 @@ Each JSON file here describes one degree program. [`index.json`](index.json) lis
 | `name` | yes | Program name, shown in the tab and title. |
 | `school` | yes | University and faculty. |
 | `short` | no | Short school name for the tab, like `IZTECH`. |
+| `match` | no | Other names the program goes by on transcripts, like `["Makina Mühendisliği"]`. Helps transcript import pick this program. |
 | `curriculum` | no | Which curriculum or year the list is from. |
 | `source` | no | Link to the official curriculum page. |
 | `credits` | no | `true` if the school has its own credits besides ECTS (shows a Credits column and weights GPA by credits). `false` for ECTS only. Default `true`. |

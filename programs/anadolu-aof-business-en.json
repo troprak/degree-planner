@@ -3,6 +3,7 @@
  "name": "Business Administration (English)",
  "school": "Anadolu University Open Education Faculty",
  "short": "Anadolu AÖF",
+ "match": ["Business Administration", "İşletme"],
  "curriculum": "2026–2027 course list",
  "credits": false,
  "totalECTS": 240,

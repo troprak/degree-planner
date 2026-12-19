@@ -31,6 +31,11 @@ h1{font:800 clamp(34px,5vw,50px)/1.05 'Sofia Sans Condensed',sans-serif;margin:0
 .tx:hover{opacity:1}
 #addp{min-height:40px;border:1px dashed currentColor;border-radius:6px;background:none;padding:6px 10px;font-size:15px;max-width:100%}
 #addp option{color:#141210;background:#fff}
+.hbtn{min-height:40px;border:1px solid currentColor;border-radius:6px;background:none;color:inherit;padding:6px 12px;font-size:15px;font-weight:600}
+.hbtn:hover{background:var(--tab)}
+.txw{border:1px solid var(--warn);background:var(--warnb);border-radius:6px;padding:10px 12px;margin:0 0 14px;font-size:14px}
+.txw a{color:inherit}
+.txw .sm{margin-left:6px}
 .start{border:2px dashed var(--line);border-radius:6px;padding:20px}
 .start h2{font:800 28px/1 'Sofia Sans Condensed',sans-serif;margin:0 0 8px}
 .start p{margin:0 0 14px;max-width:60ch}
@@ -197,9 +202,10 @@ dialog label.chk{display:flex;gap:8px;align-items:center;font-weight:400;font-si
 <div class="dbtn"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn pri" value="ok" id="fok">Save</button></div>
 </form></dialog>
 <dialog id="idlg"><form method="dialog" id="ifrm">
-<h3>Import</h3>
-<div id="drop" class="dropz" tabindex="0" role="button" aria-label="Choose a transcript PDF or saved plan to import"><b>Drop your transcript PDF here</b><span>or a saved plan (.json) · or click to choose a file</span></div>
-<p class="note">Your transcript is read in this browser and never uploaded. Only semesters, course codes, credits and grades are kept. It needs a digital PDF from your student portal; scanned copies have no text to read.</p>
+<h3 id="ih">Import</h3>
+<div id="drop" class="dropz" tabindex="0" role="button" aria-label="Choose a file to import"><b>Drop a file here</b><span>or click to choose a file</span></div>
+<p class="note" id="inote">The program is found from the transcript. If its course list isn't included yet, a new tab is made from the transcript itself. Your transcript is read in this browser and never uploaded; only semesters, course codes, credits and grades are kept. Use the digital PDF from your student portal, not a scan.</p>
+<p class="note" id="jnote">A saved plan (from Export) goes into its program's tab. A program file adds a new program, saved in this browser. To import a transcript PDF, use Import transcript at the top.</p>
 <div id="ires" aria-live="polite"></div>
 <div class="dbtn"><button class="btn" value="cancel">Cancel</button><button class="btn pri" value="ok" id="iok" hidden>Import</button></div>
 </form></dialog>
@@ -265,9 +271,21 @@ function compile(j){
  return {...j,CAT:C,credits:j.credits!==false};
 }
 async function loadPrograms(){
- const list=await (await fetch('programs/index.json')).json();
- const got=await Promise.all(list.map(f=>fetch('programs/'+f).then(r=>r.json()).catch(()=>null)));
- got.forEach(j=>{if(j&&j.id&&Array.isArray(j.courses)&&j.grades){PRG[j.id]=compile(j);ORDER.push(j.id)}});
+ try{
+  const list=await (await fetch('programs/index.json')).json();
+  const got=await Promise.all(list.map(f=>fetch('programs/'+f).then(r=>r.json()).catch(()=>null)));
+  got.forEach(j=>{if(j&&j.id&&Array.isArray(j.courses)&&j.grades)register(j,false)});
+ }catch(e){}
+ customList().forEach(j=>{try{if(!PRG[j.id])register(j,true)}catch(e){}});
+}
+function register(j,custom){PRG[j.id]={...compile(j),custom};if(!ORDER.includes(j.id))ORDER.push(j.id)}
+const CUSTOM='degree-planner:programs';
+function customList(){try{return JSON.parse(localStorage.getItem(CUSTOM)||'[]')||[]}catch(e){return []}}
+function saveCustom(j){const l=customList().filter(x=>x.id!==j.id);l.push(j);try{localStorage.setItem(CUSTOM,JSON.stringify(l))}catch(e){}}
+function removeProgram(id){
+ try{localStorage.setItem(CUSTOM,JSON.stringify(customList().filter(x=>x.id!==id)));localStorage.removeItem('degree-planner:'+id)}catch(e){}
+ delete PRG[id];delete STATE[id];delete UNDO[id];ORDER.splice(ORDER.indexOf(id),1);
+ const l=openList().filter(x=>x!==id);setOpen(l);P=null;const to=l[0]||ORDER[0];location.hash=to;switchTo(to);toast('Program removed');
 }
 function usePrg(id){
  P=PRG[id];CAT=P.CAT;const g=P.grades;
@@ -361,7 +379,8 @@ function renderHead(){
  applyTheme();
  const open=openList(),rest=ORDER.filter(id=>!open.includes(id));
  $('#tabs').innerHTML=open.map(id=>{const x=PRG[id];return `<span class="tab${id===P.id?' on':''}"><a href="#${esc(id)}"${id===P.id?' aria-current="page"':''}>${esc(x.name)} <small>${esc(x.short||x.school)}</small></a>${open.length>1?`<button class="tx" data-a="close-tab" data-p="${esc(id)}" aria-label="Close the ${esc(x.name)} tab" title="Close tab (your plan is kept)">×</button>`:''}</span>`}).join('')
-  +(rest.length?`<select id="addp" aria-label="Add a program"><option value="">+ Add a program…</option>${rest.map(id=>`<option value="${esc(id)}">${esc(PRG[id].name)} · ${esc(PRG[id].short||PRG[id].school)}</option>`).join('')}</select>`:'');
+  +(rest.length?`<select id="addp" aria-label="Add a program"><option value="">+ Add a program…</option>${rest.map(id=>`<option value="${esc(id)}">${esc(PRG[id].name)} · ${esc(PRG[id].short||PRG[id].school)}</option>`).join('')}</select>`:'')
+  +'<button class="hbtn" data-a="import-tx">Import transcript</button>';
  $('#ht').textContent=`${P.name} degree plan`;
  $('#hs').textContent=[P.school,P.curriculum].filter(Boolean).join(' · ');
  document.title=`${P.name} · Degree planner`;
@@ -442,16 +461,21 @@ function termHTML(t,ti,A,st,no){
 function acadYear(){const d=new Date(),y=d.getMonth()>=7?d.getFullYear():d.getFullYear()-1;return y}
 function renderStart(){
  const y0=acadYear(),opts=[];for(let y=y0-6;y<=y0+1;y++)opts.push(`<option value="${y}-${y+1}"${y===y0?' selected':''}>${y}–${y+1}</option>`);
- return `<div class="start"><h2>Start your plan</h2><p>Pick the semester you started in. Add the courses you've completed with their grades, mark those semesters as completed, then plan the rest.</p>
- <div class="row"><label>First semester <select id="sy">${opts.join('')}</select></label><label>Term <select id="stt"><option value="fall">Fall</option><option value="spring">Spring</option></select></label><button class="btn pri" data-a="start">Start plan</button>${P.example?'<button class="btn" data-a="example">Load the example plan</button>':''}</div>
+ return `<div class="start"><h2>Start your plan</h2><p>Pick the semester you started in, add the courses you've completed with their grades and mark those semesters as completed. Or import your transcript PDF to fill them in. Then plan the rest.</p>
+ <div class="row"><label>First semester <select id="sy">${opts.join('')}</select></label><label>Term <select id="stt"><option value="fall">Fall</option><option value="spring">Spring</option></select></label><button class="btn pri" data-a="start">Start plan</button><button class="btn" data-a="import-tx">Import transcript</button>${P.example?'<button class="btn" data-a="example">Load the example plan</button>':''}</div>
  ${P.source?`<p class="note">Curriculum source: <a href="${esc(P.source)}" target="_blank" rel="noopener">${esc(P.source)}</a></p>`:''}</div>`;
 }
+function progNote(){
+ if(P.fromTranscript)return `<div class="txw"><b>This tab only knows the courses on your transcript.</b> To plan ahead with the full curriculum and prerequisites, add your program's course list: write a program file as the <a href="${GUIDE}" target="_blank" rel="noopener">guide</a> explains, then drop it into Import. Until then, add planned courses with Custom course.<button class="sm" data-a="rm-prog">Remove this program</button></div>`;
+ if(P.custom)return `<div class="txw">This program was loaded from your file and is saved in this browser only.<button class="sm" data-a="rm-prog">Remove this program</button></div>`;
+ return '';
+}
 function renderTerms(){
- if(!S.terms.length){$('#terms').innerHTML=renderStart();return}
+ if(!S.terms.length){$('#terms').innerHTML=progNote()+renderStart();return}
  const A=attempts(),st=stats(),no=semNos();
  const years=[];S.terms.forEach((t,ti)=>{let y=years[years.length-1];if(!y||y.y!==t.y)years.push(y={y:t.y,l:[]});y.l.push([t,ti])});
  const max=P.maxSemesters||14,full=S.terms.filter(t=>t.t!=='summer').length>=max;
- $('#terms').innerHTML=years.map(y=>`<div class="yr"><h2>${esc(y.y.replace('-','–'))}</h2><div class="yg">${y.l.map(([t,ti])=>termHTML(t,ti,A,st,no)).join('')}</div></div>`).join('')
+ $('#terms').innerHTML=progNote()+years.map(y=>`<div class="yr"><h2>${esc(y.y.replace('-','–'))}</h2><div class="yg">${y.l.map(([t,ti])=>termHTML(t,ti,A,st,no)).join('')}</div></div>`).join('')
   +`<div class="endb"><button class="btn pri" data-a="add-sem"${full?' disabled':''}>Add semester</button><button class="btn" data-a="add-sum">Add summer term</button><span>${full?`${max} semesters reached. `:''}A summer term goes after the spring of the selected semester's year and doesn't count toward the ${max}.</span></div>`;
 }
 
@@ -481,6 +505,7 @@ function renderPool(){
   list.forEach(c=>{if(!c.g){inner+=card(c);return}if(gs.has(c.g))return;gs.add(c.g);const body=list.filter(x=>x.g===c.g).map(card).join('');if(body)inner+=`<h5>${esc(GROUPS[c.g]||c.g)}</h5>${body}`});
   if(inner)h+=`<div class="pg"><h4>Year ${y} required</h4>${inner}</div>`;
  }
+ if(P.fromTranscript)h+=`<div class="pg"><h4>Course list</h4><p>Built from your transcript, so it has only the courses you've taken. Failed ones appear under Retake needed. Add new courses with Custom course.</p></div>`;
  (P.electives||[]).forEach(e=>{
   if(e.perSemester){
    const need=elNeed(e),tot=Object.values(need).reduce((a,b)=>a+b,0);
@@ -561,7 +586,9 @@ function act(a,b){
  case 'custom':openDlg(null,null);break;
  case 'undo':doUndo();break;
  case 'export':doExport();break;
- case 'import':openImport();break;
+ case 'import':openImport('plan');break;
+ case 'import-tx':openImport('transcript');break;
+ case 'rm-prog':if(confirm(`Remove ${P.name} and its plan from this browser? This can't be undone.`))removeProgram(P.id);break;
  case 'reset':$('#cdlg').showModal();break;
  case 'theme':renderThemes();$('#tdlg').showModal();break;
  }
@@ -613,58 +640,149 @@ async function doExport(){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Plan exported');
 }
 $('#file').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)importFile(f)});
-async function importPlan(f){
- try{const p=JSON.parse(await f.text());if(!valid(p))throw 0;
-  if(p.program&&p.program!==P.id){if(!PRG[p.program]){toast(`That plan is for ${p.program}, which isn't in programs/`);return}switchTo(p.program)}
-  mut(()=>{S=p;S.program=P.id},'Plan imported');$('#idlg').close()}catch(err){importMsg('<p class="bad">That file is not a saved plan.</p>')}
-}
 
 /* ---------- transcript import ---------- */
-let pending=null;
+/* Grade scales for programs built from a transcript: half steps (AA, BA, BB…) or tenths (AA, AB, BA…) */
+const SCALES={
+ half:{label:'AA, BA, BB, CB, CC, DC, DD, FD, FF',points:{AA:4,BA:3.5,BB:3,CB:2.5,CC:2,DC:1.5,DD:1,FD:.5,FF:0,NA:0},pass:['AA','BA','BB','CB','CC','DC','DD','S'],fail:['FF','FD','NA','W','U'],options:['AA','BA','BB','CB','CC','DC','DD','FD','FF','S','U','W','NA','P'],nonGpa:['S','U'],notTaken:['W','NA'],withdrawn:['W']},
+ tenth:{label:'AA, AB, BA, BB, BC, CB, CC, CD, DC, DD, FF',points:{AA:4,AB:3.7,BA:3.3,BB:3,BC:2.7,CB:2.3,CC:2,CD:1.7,DC:1.3,DD:1,FF:0,DZ:0},pass:['AA','AB','BA','BB','BC','CB','CC','CD','DC','DD','S','YT','MU'],fail:['FF','DZ','YZ','U','W','NA'],options:['AA','AB','BA','BB','BC','CB','CC','CD','DC','DD','FF','DZ','S','U','W','NA','YT','YZ','MU','EK','P'],nonGpa:['S','U','YT','YZ','MU'],notTaken:['W','NA','DZ'],withdrawn:['W']}
+};
+const ALLGRADES=[...new Set([...SCALES.half.options,...SCALES.tenth.options])];
+const GUIDE='https://github.com/troprak/degree-planner/blob/main/programs/README.md';
+let pending=null,importMode='plan',importRun=0;
 const importMsg=h=>{$('#ires').innerHTML=h;$('#iok').hidden=!pending};
-function openImport(){pending=null;importMsg('');if(!$('#idlg').open)$('#idlg').showModal()}
-function importFile(f){
- openImport();
- if(/\.pdf$/i.test(f.name)||f.type==='application/pdf')importTranscript(f);
- else if(/\.json$/i.test(f.name)||f.type==='application/json')importPlan(f);
- else importMsg('<p class="bad">Choose a transcript PDF or a saved plan (.json).</p>');
+function openImport(mode){
+ if(pending)cancelPending();
+ importMode=mode||'plan';const pdf=importMode==='transcript';
+ $('#ih').textContent=pdf?'Import transcript':'Import';
+ $('#drop b').textContent=pdf?'Drop your transcript PDF here':'Drop a saved plan or a program file here';
+ $('#drop span').textContent=pdf?'or click to choose a file':'.json · or click to choose a file';
+ $('#inote').hidden=!pdf;$('#jnote').hidden=pdf;$('#file').accept=pdf?'.pdf,application/pdf':'.json,application/json';
+ importMsg('');if(!$('#idlg').open)$('#idlg').showModal();
 }
+function importFile(f){
+ const pdf=/\.pdf$/i.test(f.name)||f.type==='application/pdf',json=/\.json$/i.test(f.name)||f.type==='application/json';
+ openImport(pdf?'transcript':'plan');
+ if(pdf)importTranscript(f);else if(json)importJSON(f);
+ else importMsg('<p class="bad">Choose a transcript PDF, a saved plan or a program file (.json).</p>');
+}
+async function importJSON(f){
+ let j;try{j=JSON.parse(await f.text())}catch(e){importMsg('<p class="bad">That file is not valid JSON.</p>');return}
+ if(j&&Array.isArray(j.courses)&&j.grades&&j.id){
+  if(PRG[j.id]&&!PRG[j.id].custom){importMsg(`<p class="bad">A program with the id “${esc(j.id)}” is already included. Give your file a different id.</p>`);return}
+  try{register(j,true)}catch(e){importMsg('<p class="bad">That program file has a mistake in it. Check it against the guide.</p>');return}
+  saveCustom(j);$('#idlg').close();location.hash=j.id;switchTo(j.id);toast(`${j.name} added. It's saved in this browser.`);return;
+ }
+ if(!valid(j)){importMsg('<p class="bad">That file is not a saved plan or a program file.</p>');return}
+ if(j.program&&j.program!==P.id){if(!PRG[j.program]){importMsg(`<p class="bad">That plan is for ${esc(j.program)}, which isn't loaded here.</p>`);return}switchTo(j.program)}
+ mut(()=>{S=j;S.program=P.id},'Plan imported');$('#idlg').close();
+}
+
 const tOrd=t=>+t.y.slice(0,4)*3+{fall:0,spring:1,summer:2}[t.t];
 const near=(v,x)=>Math.abs(v-x)<0.006||Math.abs(v-Math.floor(x*100)/100)<0.001;
-async function importTranscript(f){
- importMsg('<p>Reading the transcript…</p>');
- let mod,parsed;
- try{mod=await import('./transcript.js');const pages=await mod.readPdf(await f.arrayBuffer());
-  if(!pages.some(p=>p.items.some(it=>it.s.trim()))){importMsg('<p class="bad">This PDF has no text to read, so it is probably a scan or a photo. Download the digital transcript from your student portal and try that.</p>');return}
-  parsed=mod.parseTranscript(pages,P.grades.options)}
- catch(e){importMsg('<p class="bad">The PDF could not be read. The reader loads from the internet the first time, so check your connection, then try again.</p>');return}
- if(!parsed.terms.length){importMsg(`<p class="bad">No semesters with courses were found. The importer looks for headings like “2025-2026 Fall Semester” and lines that start with a course code. If your school's transcript looks different, please open an issue on GitHub with a sample that has your personal details blacked out.</p>`);return}
+const normName=s=>(s||'').toLocaleLowerCase('tr').replace(/\(.*?\)/g,' ').replace(/[^\p{L}\p{N} ]/gu,' ').replace(/\s+/g,' ').trim();
+/* Which loaded program fits the transcript: mostly by shared course codes, with the program name as a check */
+function detect(parsed){
+ const codes=new Set(parsed.terms.flatMap(t=>t.rows.map(r=>r.code))),nm=normName(parsed.program);let best=null;
+ for(const id of ORDER){
+  const p=PRG[id];let hit=0;codes.forEach(c=>{if(p.CAT[c])hit++});const ov=codes.size?hit/codes.size:0;
+  const names=[p.name,...(p.match||[])].map(normName).filter(Boolean);
+  const named=nm?names.some(n=>nm.includes(n)||n.includes(nm)):null;
+  const ok=named===true?ov>=0.25:named===false?ov>=0.85:ov>=0.5;
+  const score=ov+(named?0.3:0)-(p.fromTranscript?0.05:0);
+  if(ok&&(!best||score>best.score))best={id,score};
+ }
+ return best?.id||null;
+}
+/* Rows, terms and GPA checks for the current program (P) from a parsed transcript */
+function evalImport(parsed,mod,base){
  const eqOf={};Object.entries(EQ).forEach(([b,l])=>l.forEach(e=>eqOf[e[0]]=b));
  let known=0,count=0;const unknown=[];
  const terms=parsed.terms.map(t=>{
   const seen=new Set(),rows=[];
-  t.rows.forEach(x=>{if(seen.has(x.code))return;seen.add(x.code);count++;const c0=CAT[x.code],r=R(x.code,x.g);
-   if(c0){known++;if(P.credits&&x.c!=null&&x.c!==c0.c)r.c=x.c;if(x.e!=null&&x.e!==c0.e)r.e=x.e}
-   else{const base=eqOf[x.code];Object.assign(r,{n:mod.titleCase(x.name)||x.code,c:P.credits?(x.c??0):(x.e??0),e:x.e??0,k:base?'req':'other'});if(base)r.as=base;unknown.push(r)}
+  t.rows.forEach(x=>{if(seen.has(x.code))return;seen.add(x.code);count++;const c0=CAT[x.code],r=R(x.code,P.grades.options.includes(x.g)?x.g:'');
+   if(c0){known++;if(P.credits&&x.c!=null&&x.c!==c0.c)r.c=x.c;if(x.e!=null&&x.e!==c0.e)r.e=x.e;if(x.replaces){r.as=x.replaces}}
+   else{const b=x.replaces||eqOf[x.code];Object.assign(r,{n:mod.titleCase(x.name)||x.code,c:P.credits?(x.c??0):(x.e??0),e:x.e??0,k:b?'req':'other'});if(b)r.as=b;unknown.push(r)}
    rows.push(r)});
   const done=rows.every(r=>r.g&&r.g!=='P');
   return {id:nid(),y:t.y,t:t.t,st:done?'past':'plan',lock:done,slots:Math.max(6,rows.length),rows,gpas:t.gpas};
  });
- const lastOrd=Math.max(...terms.map(tOrd)),keep=S.terms.filter(t=>tOrd(t)>lastOrd);
- const next={...S,program:P.id,terms:[...terms.map(({gpas,...t})=>t),...keep]};
+ const lastOrd=Math.max(...terms.map(tOrd)),keep=base.terms.filter(t=>tOrd(t)>lastOrd);
+ const next={...base,program:P.id,terms:[...terms.map(({gpas,...t})=>t),...keep]};
  const saved=S;S=next;const st=stats();S=saved;
- let li='';terms.forEach((t,i)=>{const s=st[i];
-  const g=s.yno==null?'no letter grades yet':`term GPA ${f2(s.yno)} ${t.gpas.some(v=>near(v,s.yno))?'<span class="ok">✓</span>':'<span class="warn">(not found on the transcript)</span>'}`;
-  li+=`<li><b>${esc(label(t))}</b> · ${t.rows.length} courses · ${g}</li>`});
+ const checks=terms.map((t,i)=>st[i].yno==null?null:t.gpas.some(v=>near(v,st[i].yno)));
  const lt=st[terms.length-1],all=[...parsed.headerGpas,...terms.flatMap(t=>t.gpas)];
- const cum=lt.gno==null?'':lt.gno!=null&&all.some(v=>near(v,lt.gno))?`<p class="ok"><b>Cumulative GPA ${f2(lt.gno)} ✓ matches the transcript.</b></p>`:`<p class="warn"><b>Cumulative GPA ${f2(lt.gno)} wasn't found on the transcript.</b> Check the semesters marked above, then fix any grade after importing.</p>`;
- let h=`<p><b>Found ${terms.length} semesters and ${count} courses</b>${parsed.twoCol?' (two-column layout)':''}.</p><ul>${li}</ul>${cum}`;
- if(count&&known/count<0.5)h+=`<p class="bad">Most of these courses aren't in the ${esc(P.name)} course list. Is this the right program tab?</p>`;
- if(unknown.length)h+=`<p>Not in this program's course list: ${unknown.map(r=>`${esc(r.code)} ${r.as?`(counts as ${esc(r.as)}, from the equivalency list)`:'(added as “other”)'}`).join(', ')}. You can change a course's type with ✎ after importing.</p>`;
- h+=keep.length?`<p class="note">Your ${keep.length} planned semester${keep.length>1?'s':''} after ${esc(label(terms[terms.length-1]))} stay as they are. Earlier semesters are replaced by the transcript.</p>`:S.terms.length?'<p class="note">This replaces the semesters in your current plan.</p>':'';
- pending=next;importMsg(h);
+ const cumOk=lt.gno==null?null:all.some(v=>near(v,lt.gno));
+ return {terms,next,st,keep,known,count,unknown,checks,cumOk,cum:lt.gno,score:checks.filter(Boolean).length+(cumOk?2:0)};
 }
-$('#ifrm').addEventListener('submit',ev=>{if(ev.submitter?.value==='ok'&&pending){const n=pending;pending=null;mut(()=>{S=n},'Transcript imported. Check any courses marked in red or orange.')}else pending=null});
+function previewHtml(ev,parsed,intro){
+ let li='';ev.terms.forEach((t,i)=>{const s=ev.st[i],ok=ev.checks[i];
+  const g=s.yno==null?'no letter grades yet':`term GPA ${f2(s.yno)} ${ok?'<span class="ok">✓</span>':'<span class="warn">(not found on the transcript)</span>'}`;
+  li+=`<li><b>${esc(label(t))}</b> · ${t.rows.length} courses · ${g}</li>`});
+ let h=intro||'';
+ h+=`<p><b>Found ${ev.terms.length} semesters and ${ev.count} courses</b>${parsed.twoCol?' (two-column layout)':''}.</p><ul>${li}</ul>`;
+ if(ev.cumOk!=null)h+=ev.cumOk?`<p class="ok"><b>Cumulative GPA ${f2(ev.cum)} ✓ matches the transcript.</b></p>`:`<p class="warn"><b>Cumulative GPA ${f2(ev.cum)} wasn't found on the transcript.</b> Check the semesters marked above, then fix any grade after importing.</p>`;
+ if(ev.unknown.length)h+=`<p>Not in this program's course list: ${ev.unknown.map(r=>`${esc(r.code)} ${r.as?`(counts as ${esc(r.as)})`:'(added as “other”)'}`).join(', ')}. You can change a course's type with ✎ after importing.</p>`;
+ h+=ev.keep.length?`<p class="note">Your ${ev.keep.length} planned semester${ev.keep.length>1?'s':''} after ${esc(label(ev.terms[ev.terms.length-1]))} stay as they are. Earlier semesters are replaced by the transcript.</p>`:S.terms.length&&!pending?.newProg?'<p class="note">This replaces the semesters in your current plan.</p>':'';
+ return h;
+}
+/* A program made from the transcript alone: its course list is the courses taken */
+function programFrom(parsed,mod,scale){
+ const name=(parsed.program||'').replace(/\s*\((english|ingilizce|türkçe|turkish)\s*\)\s*/i,'').trim()||'Imported program';
+ const latest=new Map();parsed.terms.forEach(t=>t.rows.forEach(r=>latest.set(r.code,r)));
+ const credits=parsed.terms.some(t=>t.rows.some(r=>r.c!=null));
+ const slug=normName(name).replace(/[çğıöşü]/g,c=>({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u'}[c])).normalize('NFD').replace(/[^a-z0-9 ]/g,'').trim().replace(/ +/g,'-').slice(0,40)||'program';
+ return {id:'tx-'+slug,name:mod.titleCase(name),school:'Course list from your transcript',short:'Transcript',fromTranscript:true,credits,maxSemesters:14,
+  grades:{points:SCALES[scale].points,pass:SCALES[scale].pass,fail:SCALES[scale].fail,options:SCALES[scale].options,nonGpa:SCALES[scale].nonGpa,notTaken:SCALES[scale].notTaken,withdrawn:SCALES[scale].withdrawn},
+  courses:[...latest.values()].map(r=>({code:r.code,name:mod.titleCase(r.name)||r.code,...(credits?{credits:r.c??0}:{}),ects:r.e??r.c??0}))};
+}
+function cancelPending(){
+ const p=pending;pending=null;if(!p?.newProg)return;
+ delete PRG[p.newProg];ORDER.splice(ORDER.indexOf(p.newProg),1);delete STATE[p.newProg];delete UNDO[p.newProg];
+ P=null;switchTo(p.prev);location.hash=p.prev;
+}
+async function importTranscript(f){
+ importMsg('<p>Reading the transcript…</p>');
+ const run=++importRun;let mod,pages,parsed;
+ try{mod=await import('./transcript.js');pages=await mod.readPdf(await f.arrayBuffer())}
+ catch(e){if(run===importRun)importMsg('<p class="bad">The PDF could not be read. The reader loads from the internet the first time, so check your connection, then try again.</p>');return}
+ if(run!==importRun||!$('#idlg').open)return; // closed or replaced while reading
+ if(!pages.some(p=>p.items.some(it=>it.s.trim()))){importMsg('<p class="bad">This PDF has no text to read, so it is probably a scan or a photo. Download the digital transcript from your student portal and try that.</p>');return}
+ parsed=mod.parseTranscript(pages,ALLGRADES);
+ if(!parsed.terms.length){importMsg(`<p class="bad">No semesters with courses were found. The importer looks for headings like “2025-2026 Fall Semester” and lines that start with a course code. If your school's transcript looks different, please open an issue on GitHub with a sample that has your personal details blacked out.</p>`);return}
+ const found=detect(parsed),prev=P.id;
+ if(found){
+  if(found!==P.id){location.hash=found;switchTo(found)}
+  parsed=mod.parseTranscript(pages,P.grades.options);
+  const ev=evalImport(parsed,mod,S);pending={next:ev.next,prog:P.id,add:P.fromTranscript?ev.unknown:null};
+  const pname=parsed.program?` (“${esc(parsed.program)}” on the transcript)`:'';
+  importMsg(previewHtml(ev,parsed,`<p>Program: <b>${esc(P.name)}</b>${pname}.</p>`));
+  if(ev.count&&ev.known/ev.count<0.5)importMsg($('#ires').innerHTML+`<p class="bad">Most of these courses aren't in the ${esc(P.name)} course list. Is this the right program?</p>`);
+  return;
+ }
+ /* no program file matches: build one from the transcript, trying both grade scales and keeping the one whose GPAs match */
+ let best=null;
+ for(const scale of ['half','tenth']){
+  const j=programFrom(parsed,mod,scale);if(PRG[j.id]&&!PRG[j.id].fromTranscript)j.id+='-transcript';
+  const old=PRG[j.id];register(j,true);usePrg(j.id);
+  const ev=evalImport(mod.parseTranscript(pages,j.grades.options),mod,empty(j.id));
+  if(old)PRG[j.id]=old;else{delete PRG[j.id];ORDER.splice(ORDER.indexOf(j.id),1)}
+  if(!best||ev.score>best.ev.score)best={j,ev,scale};
+ }
+ usePrg(prev);
+ const {j,scale}=best;register(j,true);pending={newProg:j.id,prev,json:j};
+ location.hash=j.id;switchTo(j.id);
+ const ev=evalImport(mod.parseTranscript(pages,j.grades.options),mod,S);pending.next=ev.next;pending.prog=j.id;
+ importMsg(previewHtml(ev,parsed,`<div class="txw"><b>No course list for ${parsed.program?`“${esc(parsed.program)}”`:'this program'} is included yet,</b> so this makes a new tab from your transcript. It knows only the courses you've taken, with grades on the ${esc(SCALES[scale].label)} scale. Retakes and Custom course work as usual. To plan ahead with the full curriculum, add your program's course list afterwards (<a href="${GUIDE}" target="_blank" rel="noopener">how</a>).</div>`));
+}
+$('#ifrm').addEventListener('submit',ev=>{
+ if(ev.submitter?.value!=='ok'||!pending){if(pending)cancelPending();return}
+ const p=pending;pending=null;
+ if(p.newProg)saveCustom(p.json);
+ if(p.add?.length){const j=customList().find(x=>x.id===p.prog);if(j){p.add.forEach(r=>{if(!j.courses.some(c=>c.code===r.code))j.courses.push({code:r.code,name:r.n,...(j.credits!==false?{credits:r.c}:{}),ects:r.e})});saveCustom(j);register(j,true);usePrg(p.prog)}}
+ mut(()=>{S=p.next},p.newProg?'Transcript imported into a new tab. Add the full course list when you can.':'Transcript imported. Check any courses marked in red or orange.');
+});
+$('#idlg').addEventListener('close',()=>{importRun++;if(pending)cancelPending()});
 const dz=$('#drop');
 dz.addEventListener('click',()=>$('#file').click());
 dz.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}});

@@ -79,13 +79,17 @@ export function parseTranscript(pages, grades) {
   const opts = [...grades].filter(g => g && g !== 'P').sort((a, b) => b.length - a.length);
   const GRADE = new RegExp(`(?:^|[^A-Za-zÇĞİÖŞÜçğıöşü])(${opts.map(g => g.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?=$|[^A-Za-zÇĞİÖŞÜçğıöşü])`, 'u');
   const twoCol = pages.some(p => toLines(p.items).some(l => headings(textOf(l.items)).length >= 2));
-  const terms = new Map(), headerGpas = [], cur = [null, null], last = [null, null];
+  const terms = new Map(), headerGpas = [], headerLines = [], cur = [null, null], last = [null, null], course = [null, null];
+  const BARE = /^[A-ZÇĞİÖŞÜ]{2,6}\s?\d{3}[A-ZÇĞİÖŞÜ]?$/u, REF = /:\s*([A-ZÇĞİÖŞÜ]{2,6}\s?\d{3}[A-ZÇĞİÖŞÜ]?)\b/u;
+  const replaces = (row, code) => { code = code.replace(/\s/g, '').normalize('NFC'); if (code !== row.code) row.replaces = code; };
   const term = (y, t) => { const k = y + ' ' + t; if (!terms.has(k)) terms.set(k, {y, t, rows: [], gpas: []}); return terms.get(k); };
 
   function segment(text, col) {
     if (!text) return;
     const hs = headings(text);
-    if (hs.length) { cur[col] = term(hs[0].y, hs[0].t); last[col] = null; return; }
+    if (hs.length) { cur[col] = term(hs[0].y, hs[0].t); last[col] = course[col] = null; return; }
+    // a note such as "2024 - Bahar : CS106" under a course: it replaced that earlier course
+    if (course[col] && BARE.test(text)) { replaces(course[col], text); return; }
     const m = CODE.exec(text);
     if (m && cur[col]) {
       const rest = text.slice(m[0].length);
@@ -97,7 +101,8 @@ export function parseTranscript(pages, grades) {
         const row = {code: (m[1] + m[2]).normalize('NFC'), g: g ? g[1] : '',
           name: (numAt >= 0 ? rest.slice(0, numAt) : rest).trim(),
           c: pair ? num(pair[1]) : null, e: pair ? num(pair[2]) : one ? num(one[1]) : null};
-        cur[col].rows.push(row); last[col] = row; return;
+        const ref = REF.exec(after); if (ref) replaces(row, ref[1]);
+        cur[col].rows.push(row); last[col] = course[col] = row; return;
       }
     }
     // a wrapped course name continues on the next line
@@ -110,6 +115,7 @@ export function parseTranscript(pages, grades) {
   for (const page of pages) {
     const lines = toLines(page.items), split = twoCol ? columnSplit(page) : Infinity;
     for (const l of lines) {
+      if (!terms.size && headerLines.length < 40) headerLines.push(textOf(l.items));
       segment(textOf(l.items.filter(it => it.x < split)), 0);
       if (twoCol) segment(textOf(l.items.filter(it => it.x >= split)), 1);
     }
@@ -117,7 +123,7 @@ export function parseTranscript(pages, grades) {
   const order = {fall: 0, spring: 1, summer: 2};
   return {
     terms: [...terms.values()].filter(t => t.rows.length).sort((a, b) => a.y.localeCompare(b.y) || order[a.t] - order[b.t]),
-    headerGpas, twoCol
+    headerGpas, twoCol, program: programName(headerLines)
   };
 }
 
@@ -128,4 +134,19 @@ export function titleCase(s) {
   const small = new Set(['and', 'of', 'to', 'in', 'for', 'the', 'on', 've', 'ile', 'a', 'an']);
   return s.toLocaleLowerCase(tr).split(' ').map((w, i) => /^(i|ii|iii|iv|v|vi|ı|ıı|ııı)$/.test(w) ? w.replace(/ı/g, 'i').toUpperCase()
     : i && small.has(w) ? w : w.charAt(0).toLocaleUpperCase(tr) + w.slice(1)).join(' ');
+}
+
+/* The program's name from the header, e.g. "Program : Makina Mühendisliği" or "Department/Program : Business Administration" */
+const LABEL = /(?:^|\s)(department\s*\/\s*program|programme|program|bölüm|department|major)\s*:\s*(.*?)(?=\s+\S+(?:\s+\S+){0,4}\s*:|$)/giu;
+export function programName(lines) {
+  const found = [];
+  for (const line of lines) {
+    LABEL.lastIndex = 0; let m;
+    while ((m = LABEL.exec(line))) {
+      const v = m[2].replace(/\s+\)/g, ')').replace(/\s+/g, ' ').trim();
+      if (v && !/^\d/.test(v)) found.push({rank: /program/i.test(m[1]) ? 0 : 1, v});
+    }
+  }
+  found.sort((a, b) => a.rank - b.rank);
+  return found[0]?.v || '';
 }

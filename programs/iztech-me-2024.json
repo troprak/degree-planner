@@ -3,6 +3,7 @@
  "name": "Mechanical Engineering",
  "school": "İzmir Institute of Technology",
  "short": "IZTECH",
+ "match": ["Makina Mühendisliği", "Makine Mühendisliği", "Mechanical Engineering"],
  "curriculum": "2024–2025 curriculum",
  "source": "https://me.iyte.edu.tr/en/current-undergraduate-curriculum_v1/",
  "credits": true,
