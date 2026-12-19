@@ -14,6 +14,7 @@ A course planner laid out like a transcript. Plan your semesters, track grades a
 - **Retakes and substitutes:** a later grade replaces the earlier one in the GPA, and a course can count as another one.
 - **Summer school and exchange semesters**, including host-university courses recognised as your own.
 - **More than one program** at a time, each in its own tab, for double majors.
+- **Themes:** Cream, Graphite, Black & white, White on black and Orange. Use one theme everywhere, or switch that off to give each program tab its own. Add `?theme=graphite` to the address to try one.
 - Plans are saved in your browser. Export and Import move a plan between devices as a JSON file.
 
 ## Programs included

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#141210,#f2ede8);--mute:light-dark(#6a635d,#a69d95);--line:light-dark(#e3dfdb,#2f2724);--soft:light-dark(#f5f3f1,#1c1614);--acc:#ff4a1c;--accd:light-dark(#c93410,#ff7a52);--accb:light-dark(#fff0ea,#2a1510);--err:light-dark(#b8002c,#ff7182);--errb:light-dark(#fdedf0,#35121a);--warn:light-dark(#8f5200,#f2b45c);--warnb:light-dark(#fff4e0,#30220c);--info:light-dark(#1f5aa0,#8fb9ef)}
+:root{color-scheme:light dark;--top:var(--acc);--topInk:#140b07;--tab:#0000001f;--tabOn:#140b07;--tabOnInk:#fff;--frame:var(--line);--bg:light-dark(#fff,#120d0b);--ink:light-dark(#141210,#f2ede8);--mute:light-dark(#6a635d,#a69d95);--line:light-dark(#e3dfdb,#2f2724);--soft:light-dark(#f5f3f1,#1c1614);--acc:#ff4a1c;--accd:light-dark(#c93410,#ff7a52);--accb:light-dark(#fff0ea,#2a1510);--err:light-dark(#b8002c,#ff7182);--errb:light-dark(#fdedf0,#35121a);--warn:light-dark(#8f5200,#f2b45c);--warnb:light-dark(#fff4e0,#30220c);--info:light-dark(#1f5aa0,#8fb9ef)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -18,15 +18,15 @@ button,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .wrap{max-width:1400px;margin:auto;padding-inline:16px}
-.top{background:var(--acc);color:#140b07}
+.top{background:var(--top);color:var(--topInk)}
 .top .wrap{padding-block:22px 20px}
 h1{font:800 clamp(34px,5vw,50px)/1.05 'Sofia Sans Condensed',sans-serif;margin:0}
 .top p{margin:4px 0 0;font-size:15px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;align-items:center}
-.tab{display:inline-flex;align-items:center;border-radius:6px;background:#0000001f}
+.tab{display:inline-flex;align-items:center;border-radius:6px;background:var(--tab)}
 .tab a{min-height:40px;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;color:inherit;text-decoration:none;font-weight:600;font-size:15px}
 .tab a small{font-weight:400;font-size:13px}
-.tab.on{background:#140b07;color:#fff}
+.tab.on{background:var(--tabOn);color:var(--tabOnInk)}
 .tx{border:0;background:none;color:inherit;font-size:18px;width:34px;min-height:40px;opacity:.7}
 .tx:hover{opacity:1}
 #addp{min-height:40px;border:1px dashed currentColor;border-radius:6px;background:none;padding:6px 10px;font-size:15px;max-width:100%}
@@ -54,7 +54,7 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:24px;paddin
 .yr h2{font:800 24px/1 'Sofia Sans Condensed',sans-serif;margin:0 0 10px}
 .yg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
 .yg .fall{grid-column:1}.yg .spring{grid-column:2}.yg .summer{grid-column:1}
-.term{border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.term{border:1px solid var(--frame);border-radius:6px;background:var(--bg)}
 .term.sel{outline:3px solid var(--acc);outline-offset:-2px}
 .term.drop{background:var(--soft)}
 .th{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}
@@ -96,7 +96,7 @@ td.act{white-space:nowrap;text-align:right;padding-inline:4px}
 .tf b{font:800 26px/1 'Sofia Sans Condensed',sans-serif;margin-right:3px}
 .tf .g b{font-size:22px}
 .rc{display:flex;gap:6px;align-items:center;padding:0 12px 10px;font-size:13px;color:var(--mute)}
-.pool{position:sticky;top:66px;max-height:calc(100vh - 80px);display:flex;flex-direction:column;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.pool{position:sticky;top:66px;max-height:calc(100vh - 80px);display:flex;flex-direction:column;border:1px solid var(--frame);border-radius:6px;background:var(--bg)}
 .pool.drop{background:var(--soft)}
 .ph{padding:12px;border-bottom:1px solid var(--line)}
 .ph h2{font:800 24px/1 'Sofia Sans Condensed',sans-serif;margin:0}
@@ -117,7 +117,7 @@ td.act{white-space:nowrap;text-align:right;padding-inline:4px}
 .pc .bgs{grid-column:1/-1;font-size:13px;color:var(--info)}
 .pc .bgs s{text-decoration:none;color:var(--mute)}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;font-size:14px;display:none;gap:12px;align-items:center;z-index:20;max-width:calc(100vw - 32px)}
-#toast button{background:none;border:0;color:var(--acc);font-weight:700}
+#toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline}
 dialog{border:1px solid var(--line);border-radius:8px;padding:0;background:var(--bg);color:var(--ink);width:min(460px,calc(100vw - 24px))}
 dialog::backdrop{background:#0007}
 dialog form{padding:18px;display:grid;gap:10px}
@@ -131,6 +131,16 @@ dialog input,dialog select{font-size:16px;padding:7px 9px;border:1px solid var(-
 @media(max-width:900px){main.wrap{grid-template-columns:minmax(0,1fr)}.pool{position:static;max-height:60vh;order:-1}.bar{position:static}}
 .endb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px;border:2px dashed var(--line);border-radius:6px;font-size:13px;color:var(--mute)}
 @media(max-width:600px){table{font-size:13px}td,th{padding:5px 5px}select.gs{width:78px}.top .wrap{padding-block:14px}h1{font-size:30px}.top p{display:none}.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;margin-top:10px}.kpi b{font-size:22px}.kpi span{font-size:13px;line-height:1.2;display:block}.bar .btn{min-height:40px;padding:6px 10px}}
+.tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.tc{position:relative;display:grid;gap:6px;font-size:13px;font-weight:600;cursor:pointer}
+.tc input{position:absolute;opacity:0}
+.sw{display:grid;grid-template-rows:22px 1fr;height:74px;border-radius:6px;border:1px solid var(--line);overflow:hidden}
+.sw b{display:flex;align-items:center;padding:0 8px;font:800 14px/1 'Sofia Sans Condensed',sans-serif}
+.sw span{display:flex;align-items:center;gap:6px;padding:0 8px;font-weight:400}
+.sw i{display:inline-block;width:18px;height:6px;border-radius:3px}
+.tc input:checked+.sw{outline:3px solid var(--ink);outline-offset:2px}
+.tc input:focus-visible+.sw{outline:3px solid var(--acc);outline-offset:2px}
+dialog label.chk{display:flex;gap:8px;align-items:center;font-weight:400;font-size:14px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -149,6 +159,7 @@ dialog input,dialog select{font-size:16px;padding:7px 9px;border:1px solid var(-
 <button class="btn" data-a="export">Export</button>
 <button class="btn" data-a="import">Import</button>
 <button class="btn" data-a="reset">Reset</button>
+<button class="btn" data-a="theme">Theme</button>
 <span id="st">Loading…</span>
 </div></div>
 <main class="wrap">
@@ -178,6 +189,13 @@ dialog input,dialog select{font-size:16px;padding:7px 9px;border:1px solid var(-
 <label>My note (shown under the course)<input id="fnote" maxlength="160" placeholder="e.g. heavy course, pair with a light load"></label>
 <div class="dbtn"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn pri" value="ok" id="fok">Save</button></div>
 </form></dialog>
+<dialog id="tdlg"><form method="dialog">
+<h3>Theme</h3>
+<div class="tl" id="tlist" role="radiogroup" aria-label="Theme"></div>
+<label class="chk"><input type="checkbox" id="tuni"> Same theme for every program</label>
+<p class="note" id="tnote"></p>
+<div class="dbtn"><button class="btn pri" value="ok">Done</button></div>
+</form></dialog>
 <dialog id="cdlg"><form method="dialog" id="cfrm">
 <h3>Reset the plan?</h3>
 <p class="note">This clears every semester of this program's plan. You can undo it until you leave the page.</p>
@@ -188,6 +206,36 @@ dialog input,dialog select{font-size:16px;padding:7px 9px;border:1px solid var(-
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cap=s=>s[0].toUpperCase()+s.slice(1);
+/* ---------- themes ---------- */
+const THEMES={
+ cream:{name:'Cream',scheme:'light',v:{bg:'#efe6d3',ink:'#3a342b',mute:'#7f7464',line:'#dacdb3',frame:'#cbbb9c',soft:'#e6dbc4',acc:'#9c6b3c',accd:'#85582d',accb:'#e5d5b8',err:'#a3403a',errb:'#efd9cd',warn:'#875c10',warnb:'#ebdcba',info:'#3d6585',top:'#e3d6bb',topInk:'#3a342b',tab:'#3a342b14',tabOn:'#3a342b',tabOnInk:'#efe6d3'}},
+ graphite:{name:'Graphite',scheme:'dark',v:{bg:'#2b2d30',ink:'#d6d4ca',mute:'#85878b',line:'#3b3e42',frame:'#44474c',soft:'#33363a',acc:'#bdbbb1',accd:'#e4e2d8',accb:'#3c3f43',err:'#e2737c',errb:'#3e2b2f',warn:'#d8b26b',warnb:'#3b3427',info:'#93b3d0',top:'#222427',topInk:'#d6d4ca',tab:'#ffffff12',tabOn:'#d6d4ca',tabOnInk:'#222427'}},
+ bw:{name:'Black & white',scheme:'light',v:{bg:'#ffffff',ink:'#000000',mute:'#333333',line:'#b0b0b0',frame:'#000000',soft:'#efefef',acc:'#000000',accd:'#000000',accb:'#e6e6e6',err:'#c00000',errb:'#fde7e7',warn:'#7a4a00',warnb:'#fff2d9',info:'#0b3d91',top:'#000000',topInk:'#ffffff',tab:'#ffffff2e',tabOn:'#ffffff',tabOnInk:'#000000'}},
+ wb:{name:'White on black',scheme:'dark',v:{bg:'#000000',ink:'#ffffff',mute:'#d0d0d0',line:'#5a5a5a',frame:'#ffffff',soft:'#151515',acc:'#ffffff',accd:'#ffffff',accb:'#262626',err:'#ff6b6b',errb:'#350e0e',warn:'#ffc966',warnb:'#2f2510',info:'#a3c8ff',top:'#ffffff',topInk:'#000000',tab:'#0000001f',tabOn:'#000000',tabOnInk:'#ffffff'}},
+ orange:{name:'Orange',scheme:null,sw:{bg:'#ffffff',ink:'#141210',top:'#ff4a1c',topInk:'#140b07',acc:'#ff4a1c'}}
+};
+const TKEY='degree-planner:theme';
+const TV=['bg','ink','mute','line','frame','soft','acc','accd','accb','err','errb','warn','warnb','info','top','topInk','tab','tabOn','tabOnInk'];
+let TMEM=null;
+function tget(){let t=TMEM||{};try{t=JSON.parse(localStorage.getItem(TKEY)||'null')||t}catch(e){}return {uniform:t.uniform!==false,all:THEMES[t.all]?t.all:'cream',per:t.per||{}}}
+function tset(t){TMEM=t;try{localStorage.setItem(TKEY,JSON.stringify(t))}catch(e){}}
+const tfor=pid=>{const t=tget();return t.uniform||!pid?t.all:(THEMES[t.per[pid]]?t.per[pid]:t.all)};
+function applyTheme(){
+ const q=new URLSearchParams(location.search).get('theme'),id=THEMES[q]?q:tfor(P?.id),th=THEMES[id],st=document.documentElement.style;
+ TV.forEach(k=>st.removeProperty('--'+k));
+ if(th.v)for(const k in th.v)st.setProperty('--'+k,th.v[k]);
+ st.colorScheme=th.scheme||'';document.documentElement.dataset.themeName=id;
+}
+function renderThemes(){
+ const t=tget(),cur=tfor(P?.id);
+ $('#tlist').innerHTML=Object.entries(THEMES).map(([id,th])=>{const c=th.v||th.sw;
+  return `<label class="tc"><input type="radio" name="th" value="${id}"${id===cur?' checked':''}><span class="sw" style="background:${c.bg};color:${c.ink}"><b style="background:${c.top};color:${c.topInk}">2.84</b><span>Aa <i style="background:${c.acc}"></i></span></span>${esc(th.name)}${th.scheme===null?' · follows system':''}</label>`}).join('');
+ $('#tuni').checked=t.uniform;
+ $('#tnote').textContent=t.uniform?'Every program tab uses this theme.':`This theme is for ${P?P.name||P.tab:'this program'} only. Other tabs keep their own.`;
+}
+$('#tlist').addEventListener('change',e=>{const id=e.target.value;if(!THEMES[id])return;const t=tget();if(t.uniform||!P)t.all=id;else t.per[P.id]=id;tset(t);applyTheme()});
+$('#tuni').addEventListener('change',e=>{const t=tget(),cur=tfor(P?.id);t.uniform=e.target.checked;if(t.uniform)t.all=cur;else if(P)t.per[P.id]=cur;tset(t);applyTheme();renderThemes()});
+
 const yrs=a=>a.join(' and ');
 const nid=()=>Math.random().toString(36).slice(2,9);
 const R=(code,g,x)=>({id:nid(),code,g,...(x||{})});
@@ -295,6 +343,7 @@ function renderAll(){renderHead();fixSel();renderKpis();renderTerms();renderPool
 function fixSel(){const t=S.terms.find(t=>t.id===S.sel);if(!t||t.lock){S.sel=(S.terms.find(t=>t.st==='plan'&&!t.lock)||S.terms.find(t=>!t.lock)||{}).id||null}}
 
 function renderHead(){
+ applyTheme();
  const open=openList(),rest=ORDER.filter(id=>!open.includes(id));
  $('#tabs').innerHTML=open.map(id=>{const x=PRG[id];return `<span class="tab${id===P.id?' on':''}"><a href="#${esc(id)}"${id===P.id?' aria-current="page"':''}>${esc(x.name)} <small>${esc(x.short||x.school)}</small></a>${open.length>1?`<button class="tx" data-a="close-tab" data-p="${esc(id)}" aria-label="Close the ${esc(x.name)} tab" title="Close tab (your plan is kept)">×</button>`:''}</span>`}).join('')
   +(rest.length?`<select id="addp" aria-label="Add a program"><option value="">+ Add a program…</option>${rest.map(id=>`<option value="${esc(id)}">${esc(PRG[id].name)} · ${esc(PRG[id].short||PRG[id].school)}</option>`).join('')}</select>`:'');
@@ -499,6 +548,7 @@ function act(a,b){
  case 'export':doExport();break;
  case 'import':$('#file').click();break;
  case 'reset':$('#cdlg').showModal();break;
+ case 'theme':renderThemes();$('#tdlg').showModal();break;
  }
 }
 
@@ -618,6 +668,7 @@ function switchTo(id){
  setupDlg();$('#q').value='';renderAll();scrollTo(0,0);
 }
 addEventListener('hashchange',()=>switchTo(decodeURIComponent(location.hash.slice(1))));
+applyTheme();
 (async()=>{
  try{await loadPrograms()}catch(e){}
  if(!ORDER.length){$('#terms').innerHTML='<div class="start"><h2>No programs found</h2><p>The planner reads its curricula from <code>programs/</code>. Open it through a web server, such as GitHub Pages or <code>python3 -m http.server</code> in this folder, rather than straight from the file.</p></div>';$('#pool').hidden=true;status('');return}
