@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Degree planner</title>
+<meta name="claude:search" content="An interactive course planner for a mechanical engineering degree. Semester tables list course code, name, credits, ECTS and letter grade, with term and cumulative GPA, laid out like a transcript. Courses are clicked or dragged from a pool of remaining curriculum courses into semesters, and prerequisite conflicts are flagged. Like a degree audit or study plan worksheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#141210,#f2ede8);--mute:light-dark(#6a635d,#a69d95);--line:light-dark(#e3dfdb,#2f2724);--soft:light-dark(#f5f3f1,#1c1614);--acc:#ff4a1c;--accd:light-dark(#c93410,#ff7a52);--accb:light-dark(#fff0ea,#2a1510);--err:light-dark(#b8002c,#ff7182);--errb:light-dark(#fdedf0,#35121a);--warn:light-dark(#8f5200,#f2b45c);--warnb:light-dark(#fff4e0,#30220c);--info:light-dark(#1f5aa0,#8fb9ef)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Instrument Sans',system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1400px;margin:auto;padding-inline:16px}
+.top{background:var(--acc);color:#140b07}
+.top .wrap{padding-block:22px 20px}
+h1{font:800 clamp(34px,5vw,50px)/1.05 'Sofia Sans Condensed',sans-serif;margin:0}
+.top p{margin:4px 0 0;font-size:15px}
+.kpis{display:flex;flex-wrap:wrap;gap:10px 32px;margin-top:16px}
+.kpi b{display:block;font:800 32px/1 'Sofia Sans Condensed',sans-serif}
+.kpi span{font-size:13px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:8px}
+.btn{min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+#st{margin-left:auto;font-size:13px;color:var(--mute)}
+#st.bad{color:var(--warn)}
+main.wrap{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:24px;padding-block:20px 60px;align-items:start}
+.yr{margin-bottom:26px}
+.yr h2{font:800 24px/1 'Sofia Sans Condensed',sans-serif;margin:0 0 10px}
+.yg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.yg .fall{grid-column:1}.yg .spring{grid-column:2}.yg .summer{grid-column:1}
+.term{border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.term.sel{outline:3px solid var(--acc);outline-offset:-2px}
+.term.drop{background:var(--soft)}
+.th{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.term.erasmus .th{background:var(--accb)}
+.th h3{margin:0;font-size:16px;line-height:1.25}
+.th p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.tact{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;align-items:start}
+.sm{min-height:32px;padding:3px 9px;font-size:13px;border:1px solid var(--line);border-radius:5px;background:var(--bg)}
+.sm:hover{background:var(--soft)}
+.basis{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;font-size:13px;border-bottom:1px solid var(--line)}
+.basis button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:13px;font-weight:600;color:var(--mute)}
+td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.cr{font-weight:700}
+td.code{white-space:nowrap}
+td.code small,.sub{display:block;font-size:13px;color:var(--mute)}
+tr[draggable=true]{cursor:grab}
+tr.empty td{height:36px;border-bottom:1px dashed var(--line)}
+tr.err>td:first-child{box-shadow:inset 3px 0 var(--err)}
+tr.warn>td:first-child{box-shadow:inset 3px 0 var(--warn)}
+tr.old td:not(.act){color:var(--mute)}
+.w{font-size:13px;margin-top:3px;padding-left:7px;border-left:3px solid;line-height:1.35}
+.w.err{color:var(--err);border-color:var(--err)}
+.w.warn{color:var(--warn);border-color:var(--warn)}
+.w.info,.w.note{color:var(--mute);border-color:var(--line)}
+.ib2{display:block;padding:8px 12px;font-size:13px;background:var(--soft);border-bottom:1px solid var(--line)}
+.pc .ex{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.w.bg{color:var(--info);border-color:var(--info)}
+.bd{display:inline-block;font-size:13px;line-height:1.3;padding:0 6px;border-radius:3px;background:var(--soft);border:1px solid var(--line);margin:2px 4px 0 0;white-space:nowrap}
+.bd.rt{background:var(--accb);border-color:var(--acc)}
+select.gs{font-size:16px;width:96px;padding:3px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+.gr{font-weight:600}
+td.act{white-space:nowrap;text-align:right;padding-inline:4px}
+.ib{width:32px;height:32px;border:0;background:none;border-radius:4px;font-size:17px;line-height:1;color:var(--mute)}
+.ib:hover{background:var(--soft);color:var(--ink)}
+.tf{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;padding:10px 12px;border-top:2px solid var(--ink);font-size:13px}
+.tf b{font:800 26px/1 'Sofia Sans Condensed',sans-serif;margin-right:3px}
+.tf .g b{font-size:22px}
+.rc{display:flex;gap:6px;align-items:center;padding:0 12px 10px;font-size:13px;color:var(--mute)}
+.pool{position:sticky;top:66px;max-height:calc(100vh - 80px);display:flex;flex-direction:column;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.pool.drop{background:var(--soft)}
+.ph{padding:12px;border-bottom:1px solid var(--line)}
+.ph h2{font:800 24px/1 'Sofia Sans Condensed',sans-serif;margin:0}
+.ph p{margin:6px 0 0;font-size:13px}
+.ph input[type=search]{width:100%;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;margin-top:10px;background:var(--bg)}
+.ph label{display:flex;gap:6px;align-items:center;font-size:13px;margin-top:8px}
+.sum{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:13px}
+.sum b{font-size:16px}
+#pl{overflow:auto}
+.pg h4{margin:0;padding:10px 12px 4px;font-size:13px;font-weight:700;background:var(--soft);border-bottom:1px solid var(--line);position:sticky;top:0}
+.pg h5{margin:0;padding:6px 12px 0;font-size:13px;font-weight:600;color:var(--mute)}
+.pg p{margin:0;padding:8px 12px;font-size:13px;color:var(--mute)}
+.pc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 8px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 12px;cursor:grab;font-size:14px;align-items:baseline}
+.pc:hover{background:var(--soft)}
+.pc i{font-style:normal;font-size:13px;color:var(--mute);white-space:nowrap}
+.pc .ps{grid-column:1/-1;font-size:13px}
+.pc.block .ps{color:var(--err)}.pc.cond .ps{color:var(--warn)}.pc.term .ps{color:var(--mute)}.pc.ok .ps{font-weight:600}
+.pc .bgs{grid-column:1/-1;font-size:13px;color:var(--info)}
+.pc .bgs s{text-decoration:none;color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;font-size:14px;display:none;gap:12px;align-items:center;z-index:20;max-width:calc(100vw - 32px)}
+#toast button{background:none;border:0;color:var(--acc);font-weight:700}
+dialog{border:1px solid var(--line);border-radius:8px;padding:0;background:var(--bg);color:var(--ink);width:min(460px,calc(100vw - 24px))}
+dialog::backdrop{background:#0007}
+dialog form{padding:18px;display:grid;gap:10px}
+dialog h3{margin:0;font:800 26px/1.1 'Sofia Sans Condensed',sans-serif}
+dialog label{display:grid;gap:3px;font-size:13px;font-weight:600}
+dialog input,dialog select{font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:5px;background:var(--bg);font-weight:400}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dbtn{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+.note{font-size:13px;color:var(--mute);margin:0}
+@media(max-width:1180px){.yg{grid-template-columns:minmax(0,1fr)}.yg .fall,.yg .spring,.yg .summer{grid-column:auto}}
+@media(max-width:900px){main.wrap{grid-template-columns:minmax(0,1fr)}.pool{position:static;max-height:60vh;order:-1}.bar{position:static}}
+.endb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px;border:2px dashed var(--line);border-radius:6px;font-size:13px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}td,th{padding:5px 5px}select.gs{width:78px}.top .wrap{padding-block:14px}h1{font-size:30px}.top p{display:none}.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;margin-top:10px}.kpi b{font-size:22px}.kpi span{font-size:13px;line-height:1.2;display:block}.bar .btn{min-height:40px;padding:6px 10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<h1>Mechanical Engineering degree plan</h1>
+<p>IZTECH Mechanical Engineering · 2024–2025 curriculum · drag or click courses from the pool into a semester</p>
+<div class="kpis" id="kpis"></div>
+</div></header>
+<div class="bar"><div class="wrap">
+<button class="btn pri" data-a="add-sem" id="addsem">Add semester</button>
+<button class="btn" data-a="add-sum">Add summer</button>
+<button class="btn" data-a="custom">Custom course</button>
+<button class="btn" data-a="undo" id="undo" disabled>Undo</button>
+<button class="btn" data-a="export">Export</button>
+<button class="btn" data-a="import">Import</button>
+<button class="btn" data-a="reset">Reset</button>
+<span id="st">Loading…</span>
+</div></div>
+<main class="wrap">
+<div id="terms"></div>
+<aside class="pool" id="pool">
+<div class="ph">
+<h2>Course pool</h2>
+<p id="target"></p>
+<div class="sum" id="sum"></div>
+<input type="search" id="q" placeholder="Search code or name" aria-label="Search courses">
+<label><input type="checkbox" id="hideb"> Hide courses blocked for this semester</label>
+</div>
+<div id="pl"></div>
+</aside>
+</main>
+<div id="toast" role="status"><span id="tm"></span><button id="tu" hidden>Undo</button></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<dialog id="dlg"><form id="frm" method="dialog">
+<h3 id="dt">Custom course</h3>
+<p class="note" id="dn"></p>
+<label id="feqw">Fill from the equivalency list (optional)<select id="feq"></select></label>
+<div class="two"><label>Code<input id="fcode" required maxlength="20"></label><label>Grade<select id="fg"></select></label></div>
+<label>Course name<input id="fname" maxlength="90"></label>
+<div class="two"><label>IZTECH credits<input id="fc" type="number" min="0" max="20" step="1" required></label><label>ECTS<input id="fe" type="number" min="0" max="40" step="1" required></label></div>
+<label>Type<select id="fk"><option value="req">Required / substitute</option><option value="te">Technical elective</option><option value="nte">Non-technical elective</option><option value="other">Other</option></select></label>
+<label>Counts as (substitute or equivalent)<select id="fas"></select></label>
+<label>My note (shown under the course)<input id="fnote" maxlength="160" placeholder="e.g. heavy course, pair with a light load"></label>
+<div class="dbtn"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn pri" value="ok" id="fok">Save</button></div>
+</form></dialog>
+<dialog id="cdlg"><form method="dialog" id="cfrm">
+<h3>Reset the plan?</h3>
+<p class="note">This puts back the transcript and Erasmus semesters as first loaded and removes every planned course. You can undo it until you leave the page.</p>
+<div class="dbtn"><button class="btn" value="cancel">Cancel</button><button class="btn pri" value="ok">Reset</button></div>
+</form></dialog>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PTS={AA:4,BA:3.5,BB:3,CB:2.5,CC:2,DC:1.5,DD:1,FD:.5,FF:0,NA:0};
+const PASS=new Set(['AA','BA','BB','CB','CC','DC','DD','S']);
+const FAIL=new Set(['FF','FD','NA','W','U']);
+const GRADES=['','AA','BA','BB','CB','CC','DC','DD','FD','FF','S','U','W','NA','P'];
+const gl=g=>g===''?'—':g==='P'?'Pending':g;
+const KL={req:'required',te:'technical elective',nte:'non-technical elective',other:'other'};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+
+/* Curriculum: [code, name, credits, ECTS, prerequisites (! = passing grade needed), pick-one group, helpful background] */
+const CAT={};
+const addc=(k,s,list)=>list.forEach(([code,n,c,e,pre,g,bg])=>{CAT[code]={code,n,c,e,s,k,g:g||'',bg:bg?bg.split(','):[],pre:pre?pre.split(',').map(p=>p.endsWith('!')?[p.slice(0,-1),1]:[p,0]):[]}});
+addc('req',1,[['CHEM121','General Chemistry I',3,5],['CHEM141','General Chemistry Laboratory I',1,2],['ENG101','Development of Reading and Writing Skills I',3,3],['MATH101','Precalculus',0,2],['MATH141','Basic Calculus I',4,5],['ME101','Introduction to Mechanical Engineering',2,5],['ME113','Computer Aided Engineering Drawing I',3,3],['PHYS121','General Physics I',4,7]]);
+addc('req',2,[['CS106','Basic Computer Science and Programming',3,5],['ENG102','Development of Reading and Writing Skills II',3,3,'ENG101'],['GCC101','Career Planning and Development',0,2],['MATH142','Basic Calculus II',4,6,'MATH101!,MATH141'],['ME114','Computer Aided Engineering Drawing II',3,4,'ME113!'],['ME150','Materials Science and Engineering I',3,4],['PHYS122','General Physics II',4,8,'PHYS121']]);
+addc('req',3,[['HIST201','Principles of Atatürk I',0,2],['TURK201','Turkish Language I',0,2],['ECON205','Principles of Economics',3,4],['MATH255','Differential Equations',4,6,'MATH142'],['ME207','Thermodynamics I',3,6],['ME221','Statics',3,5,'MATH142,PHYS121'],['ME251','Materials Science and Engineering II',3,5,'ME150']]);
+addc('req',4,[['HIST202','Principles of Atatürk II',0,2],['TURK202','Turkish Language II',0,2],['EE210','Fundamentals of Electrical and Electronic Circuits',3,4,'PHYS122'],['ME208','Thermodynamics II',3,6,'ME207!'],['ME222','Dynamics',3,5,'ME221!,MATH142!'],['ME224','Strength of Materials',3,5,'ME221!,MATH142'],['ME242','Applied Mathematics for Engineers',4,6,'MATH142!']]);
+addc('req',5,[['ME300','Machining Internship',0,7,'','int1'],['ME396','Metal Forming and Casting Internship',0,7,'','int1'],['ME301','Fluid Mechanics I',3,5,'MATH255!,MATH142,PHYS121'],['ME311','Machine Elements I',3,4,'ME114,ME224'],['ME323','Manufacturing Processes',3,4],['ME331','Theory of Machines I',3,4,'ME222'],['ME341','Heat Transfer',4,5,'MATH255!,ME207'],['ME343','Numerical Methods in Engineering',3,3,'CS106,MATH255']]);
+addc('req',6,[['ENG301','Technical Writing and Communication',3,3,'','eng'],['ENG302','Technical Writing and Communication',3,3,'','eng'],['ME302','Fluid Mechanics II',3,6,'ME301!'],['ME312','Machine Elements II',3,6,'ME311'],['ME328','Manufacturing Engineering',3,5,'ME323'],['ME332','Theory of Machines II',3,5,'ME331!'],['ME352','System Analysis and Control',4,5,'ME222']]);
+addc('req',7,[['ME400','Manufacturing-based Industrial Organisation Internship',0,9,'','int2'],['ME496','Design-based Industrial Organisation Internship',0,9,'','int2'],['ME401','Engineering Economics and Design',4,6],['ME409','Mechanical Engineering Laboratory',3,4]]);
+addc('req',8,[['ME402','Mechatronic System Design',4,12,'ME401!','des'],['ME404','Thermal-Fluid Systems Design',4,12,'ME401!','des'],['ME406','Manufacturing and Materials Design',4,12,'ME401!','des']]);
+addc('te',0,[['ME421','HVAC Equipment',3,5,'','','ME208,ME341'],['ME422','Building Heating Systems: Fundamentals and Design',3,5,'','','ME341'],['ME423','Internal Combustion Engines',3,5,'','','ME208'],['ME424','Principles of Turbo Machinery',3,5,'','','ME301,ME208'],['ME425','Heat Exchangers',3,5,'','','ME341,ME301'],['ME426','Compressible Flows',3,5,'','','ME301,ME208'],['ME427','Introduction to Renewable Energy Resources',3,5,'','','ME208'],['ME428','Introduction to Theoretical Combustion',3,5,'','','ME208'],['ME429','Refrigeration',3,5,'','','ME208'],['ME430','Tribology',3,5,'','','ME311'],['ME431','Mechanics of Composite Materials',3,5,'','','ME224'],['ME432','Introduction to Geothermal Energy',3,5,'','','ME208'],['ME433','Lean Manufacturing Techniques (newer curriculum)',3,5,'','','ME323'],['ME436','HVAC System Design',3,5,'','','ME341'],['ME438','Introduction to Computational Fluid Dynamics',3,5,'','','ME301,ME343'],['ME444','Introduction to Microfluidics',3,5,'','','ME301'],['ME445','Automotive Engineering I',3,5,'','','ME222'],['ME450','Sustainable Hydrogen Production',3,5,'','','ME208'],['ME451','System Dynamics',3,5,'','','ME352'],['ME455','Mechanical Vibrations',3,5,'','','ME222,MATH255'],['ME456','Acoustics for Engineers',3,5,'','','MATH255'],['ME457','Introduction to Biomechanics',3,5,'','','ME224'],['ME458','Introduction to Solid Mechanics',3,5,'','','ME224'],['ME460','Introduction to Robot Technology',3,5,'','','ME331'],['ME461','Industrial Automation Systems',3,5,'','','EE210'],['ME462','Dynamic Modelling and Control of Robots',3,5,'','','ME352'],['ME466','Introduction to Artificial Intelligence',3,5,'','','CS106'],['ME467','Computer Aided Mechanical Design',3,5,'','','ME311'],['ME469','Control System Design',3,5,'','','ME352'],['ME470','Introduction to Aerodynamics',3,5,'','','ME301'],['ME472','Pneumatics and Hydraulics in Automation',3,5,'','','ME301'],['ME473','Dynamics of Machinery',3,5,'','','ME331'],['ME477','Introduction to Kinematic Synthesis of Planar Linkages',3,5,'','','ME331'],['ME478','Engineering Economy and Production Management',3,5,'','','ECON205'],['ME481','Materials Characterization',3,5,'','','ME251'],['ME482','Materials Selection and Design',3,5,'','','ME251'],['ME484','Mechanical Behaviour of Materials',3,5,'','','ME224,ME251'],['ME486','Advanced Manufacturing',3,5,'','','ME323'],['ME488','Introduction to Ceramics',3,5,'','','ME251'],['ME490','Introduction to Composite Materials',3,5,'','','ME251'],['ME495','Aircraft Performance',3,5,'','','ME301'],['ME497','Introduction to Gas Turbines',3,5,'','','ME208,ME301'],['ME498','Supplementary Curricular Courses',3,5],['ME499','Cooperative Education Course',3,5]]);
+const GROUPS={int1:'Internship I: choose one',eng:'Technical writing: choose one',int2:'Industrial internship: choose one',des:'Engineering design: choose one'};
+/* Summer school history: which summers a course ran (from IZTECH summer lists 2024-25 and 2025-26) */
+const SUMMER={PHYS121:[2025],PHYS122:[2025],MATH141:[2025,2026],MATH142:[2025,2026],MATH255:[2025,2026],ME301:[2025],ENG101:[2025,2026],ENG102:[2025,2026],ENG302:[2025,2026],CE272:[2026],CHE312:[2025,2026]};
+/* ME department equivalency list: other-department courses that can count for an ME required course */
+const EQ={ME207:[['ESE201','Thermodynamics I',3,6]],ME208:[['ESE202','Thermodynamics II',3,6]],
+ ME301:[['CHE222','Fluid Mechanics I',4,6],['ESE311','Fluid Mechanics I',3,6],['CE272','Fluid Mechanics',3,4]],
+ ME352:[['EE362','Feedback Control Systems',4,6]],ME224:[['CE224','Mechanics of Materials',3,5]],ME221:[['CE122','Statics',3,7]],
+ EE210:[['ESE230','Fundamentals of Electrical and Electronic Circuits',3,4]],
+ CS106:[['PHOT110','Introduction to Programming',3,4],['ESE104','Introduction to Computer Programming',3,4],['MSE120','Introduction to Computer Programming',3,4],['ENV104','Computer Programming',3,6],['CE240','Basic Computer Programming',3,5],['EE103','Introduction to Programming',4,6],['BE102','Introduction to Programming',3,5],['FE211','Basic Programming for Engineers',3,5],['CENG113','Programming Basics',4,7]]};
+const yrs=a=>a.join(' and ');
+
+const nid=()=>Math.random().toString(36).slice(2,9);
+const R=(code,g,x)=>({id:nid(),code,g,...(x||{})});
+function initial(){
+ return {v:1,sel:'t7',terms:[
+  {id:'t1',y:'2024-2025',t:'fall',st:'past',lock:true,slots:8,rows:[R('CHEM121','BB'),R('CHEM141','AA'),R('ENG101','BA'),R('MATH101','S'),R('MATH141','CB'),R('ME101','BA'),R('ME113','BB'),R('PHYS121','CC')]},
+  {id:'t2',y:'2024-2025',t:'spring',st:'past',lock:true,slots:7,rows:[R('CS106','DD'),R('ENG102','BA'),R('GCC101','S'),R('MATH142','DD'),R('ME114','CC'),R('ME150','BA'),R('PHYS122','DC')]},
+  {id:'t3',y:'2024-2025',t:'summer',st:'past',lock:true,slots:2,rows:[R('MATH142','BB'),R('PHYS122','CB')]},
+  {id:'t4',y:'2025-2026',t:'fall',st:'past',lock:true,slots:7,rows:[R('ECON205','BA'),R('HIST201','S'),R('MATH255','BB'),R('ME207','CB'),R('ME221','BB'),R('ME251','BA'),R('TURK201','S')]},
+  {id:'t5',y:'2025-2026',t:'spring',st:'past',lock:true,slots:9,rows:[R('BE102','BA',{n:'Introduction to Programming',c:3,e:5,k:'req',as:'CS106'}),R('EE210','FF'),R('HIST202','S'),R('MAN217','BB',{n:'Fundamentals of Management and Leadership',c:3,e:5,k:'nte'}),R('ME208','CB'),R('ME222','CC'),R('ME224','BB'),R('ME242','CB'),R('TURK202','S')]},
+  {id:'t6',y:'2026-2027',t:'fall',st:'erasmus',lock:false,basis:'ects',place:'Białystok University of Technology',slots:6,rows:[
+   R('EE210','P',{host:{code:'IS-FEE-10070W',n:'Electrical Circuits 1',e:7}}),
+   R('MAN203','P',{n:'Project Management',c:3,e:6,k:'nte',host:{code:'IS-FM-00009W',n:'Project management',e:6}}),
+   R('ME331','P',{host:{code:'IS-FME-00132W',n:'Kinematics and Dynamics of Machines',e:4}}),
+   R('ME423','P',{host:{code:'IS-FME-00157W',n:'Combustion Engines and Fuels',e:4}}),
+   R('ME323','P',{host:{code:'IS-FME-00164W',n:'Manufacturing Techniques',e:4}}),
+   R('ME311','P',{host:{code:'IS-MER0058W',n:'Fundamentals of Mechanical Engineering I',e:5}})]},
+  {id:'t7',y:'2026-2027',t:'spring',st:'plan',lock:false,slots:6,rows:[]},
+  {id:'t8',y:'2027-2028',t:'fall',st:'plan',lock:false,slots:6,rows:[R('ME300','',{note:'Internship already done; register for the course this fall'})]}
+ ]};
+}
+
+let S=initial(), undo=[], ref=null, mode='init', loaded=false, edited=false, saving=false, again=false, timer=null, fromHot=false;
+
+const label=t=>`${t.y} ${cap(t.t)}`;
+const valid=p=>p&&Array.isArray(p.terms)&&p.terms.every(t=>t&&Array.isArray(t.rows)&&t.id&&t.t);
+function ri(r,t){
+ const c0=CAT[r.code]||{};
+ const k=r.k||c0.k||'other';
+ let c=r.c??c0.c??0, e=r.e??c0.e??0;
+ if(r.host){e=+r.host.e||0;if(t.basis!=='iztech')c=e}
+ return {key:r.as||r.code,n:r.n||c0.n||r.code,c:+c||0,e:+e||0,k};
+}
+function attempts(){const a=[];S.terms.forEach((t,ti)=>t.rows.forEach(r=>a.push({ti,t,r,i:ri(r,t)})));return a}
+function semNos(){const m={};let n=0;S.terms.forEach(t=>{if(t.t!=='summer')m[t.id]=++n});return m}
+const cname=c=>CAT[c]?.n||c;
+
+function checks(code,ti,A,selfId){
+ const c=CAT[code],out=[];if(!c)return out;
+ const t=S.terms[ti];
+ for(const [p,pass] of c.pre){
+  const at=A.filter(x=>x.i.key===p&&x.r.id!==selfId),before=at.filter(x=>x.ti<ti),later=at.filter(x=>x.ti>=ti),pn=cname(p);
+  if(pass){
+   if(before.some(x=>PASS.has(x.r.g)||x.r.g===''))continue;
+   if(before.some(x=>x.r.g==='P')){out.push({l:'warn',s:`Needs a passing ${p} grade (pending)`,m:`Needs a passing grade (DD or better) in ${p} ${pn}. That grade is still pending.`});continue}
+   if(before.length){out.push({l:'err',s:`${p} not passed yet`,m:`Needs a passing grade (DD or better) in ${p} ${pn}; latest grade is ${gl(before[before.length-1].r.g)}.`});continue}
+  }else{
+   if(before.some(x=>x.r.g!=='W'&&x.r.g!=='NA'))continue;
+   if(before.length){out.push({l:'err',s:`${p} was withdrawn`,m:`Needs ${p} ${pn} taken in an earlier semester; it was withdrawn.`});continue}
+  }
+  if(later.length){const lt=later[0];out.push({l:'err',s:`Needs ${p} first`,m:`Prerequisite ${p} ${pn} is ${lt.ti===ti?'in this same semester':'in '+label(lt.t)}; it must come in an earlier semester.`})}
+  else out.push({l:'err',s:`Needs ${p} first`,m:`Prerequisite ${p} ${pn} is not taken or planned before this semester.`});
+ }
+ if(c.k==='req'&&!c.g&&c.s&&t&&t.t!=='summer'){const off=c.s%2?'fall':'spring';if(off!==t.t)out.push({l:'info',s:`Runs in ${off} only`,m:`Normally runs in ${off} only.`})}
+ if(t&&t.t==='summer'){
+  if(t.intern)out.push({l:'err',s:'Internship summer',m:'This summer is marked for your internship, and summer school is not allowed in the same summer.'});
+  else if(!SUMMER[code])out.push({l:'info',s:'Not in recent summer schools',m:'Not offered in the 2025 or 2026 summer schools.'});
+ }
+ if(c.g==='int2'&&!S.terms.some((x,j)=>j<ti&&x.t==='summer'&&x.intern))out.push({l:'note',s:'',m:'Turn on the Internship switch of the summer you do this internship in.'});
+ return out;
+}
+/* Equivalency rule: an equivalent counts only after failing the ME course with FF or FD (never after W or NA) */
+function eqCheck(r,ti,A){
+ const base=r.as;if(!base||!EQ[base]?.some(e=>e[0]===r.code))return null;
+ const own=A.filter(x=>x.ti<ti&&x.r.code===base);
+ if(own.some(x=>x.r.g==='W'||x.r.g==='NA'))return {l:'err',m:`${base} was withdrawn or not attended, so ${r.code} can't be taken as its equivalent.`};
+ if(own.some(x=>x.r.g==='FF'||x.r.g==='FD'))return null;
+ if(own.some(x=>x.r.g===''||x.r.g==='P'))return {l:'warn',m:`${r.code} counts for ${base} only if you fail ${base} with FF or FD first.`};
+ return {l:'err',m:`The first attempt at ${base} must be taken in the ME department. ${r.code} counts as its equivalent only after failing ${base} with FF or FD.`};
+}
+function bgMiss(code,ti,A){return (CAT[code]?.bg||[]).filter(b=>!A.some(x=>x.i.key===b&&x.ti<ti&&!FAIL.has(x.r.g)))}
+
+function stats(){
+ const map=new Map(),res=[];
+ S.terms.forEach(t=>{
+  let cr=0,ec=0,cc=0,ce=0,gc=0,gp=0,anyG=false;
+  t.rows.forEach(r=>{const i=ri(r,t);if(r.g!=='W'){cr+=i.c;ec+=i.e}if(PASS.has(r.g)){cc+=i.c;ce+=i.e}
+   if(r.g in PTS){anyG=true;if(i.c>0){gc+=i.c;gp+=i.c*PTS[r.g]}}
+   if(r.g in PTS||r.g==='S'||r.g==='U')map.set(i.key,{c:i.c,e:i.e,g:r.g});});
+  let tc=0,tp=0,dc=0,de=0;for(const v of map.values()){if(v.g in PTS&&v.c>0){tc+=v.c;tp+=v.c*PTS[v.g]}if(PASS.has(v.g)){dc+=v.c;de+=v.e}}
+  res.push({cr,ec,cc,ce,yno:gc?gp/gc:null,gno:tc?tp/tc:null,dc,de,anyG});
+ });
+ return res;
+}
+const f2=x=>x==null?'—':x.toFixed(2);
+
+/* ---------- render ---------- */
+function renderAll(){fixSel();renderKpis();renderTerms();renderPool();$('#undo').disabled=!undo.length;$('#addsem').disabled=S.terms.filter(t=>t.t!=='summer').length>=14}
+function fixSel(){const t=S.terms.find(t=>t.id===S.sel);if(!t||t.lock){S.sel=(S.terms.find(t=>t.st==='plan'&&!t.lock)||S.terms.find(t=>!t.lock)||{}).id||null}}
+
+function coverage(A){const m=new Map();A.forEach(x=>{const k=x.i.key,ok=!FAIL.has(x.r.g);if(ok||!m.has(k))m.set(k,ok||m.get(k)==='ok'?'ok':'fail')});return m}
+
+function renderKpis(){
+ const st=stats(),A=attempts(),cov=coverage(A);
+ let la=-1;S.terms.forEach((t,i)=>{if(t.st!=='plan')la=i});
+ const act=st[la]||{},last=st[st.length-1]||{};
+ const proj=S.terms.some(t=>t.st==='plan'&&t.rows.some(r=>r.g in PTS))?last.gno:null;
+ const keys=new Set(),te=new Set(),nte=new Set();
+ A.forEach(x=>{if(FAIL.has(x.r.g))return;if(x.i.k==='te')te.add(x.i.key);if(x.i.k==='nte')nte.add(x.i.key)});
+ const seen=new Set();let left=0;
+ Object.values(CAT).forEach(c=>{if(c.k!=='req')return;const g=c.g||c.code;if(seen.has(g))return;seen.add(g);const mem=c.g?Object.values(CAT).filter(x=>x.g===c.g):[c];if(!mem.some(m=>cov.get(m.code)==='ok'))left++});
+ const reg=S.terms.filter(t=>t.t!=='summer').length;
+ const K=[[f2(act.gno),'Cumulative GPA'],[proj!=null?f2(proj):'—','Projected GPA (expected grades)'],[`${act.dc??0} | ${act.de??0}`,'Credits | ECTS completed'],[`${reg} of 14`,'Semesters'],[left,'Required courses not placed'],[`${te.size} of 5`,'Technical electives'],[`${nte.size} of 2`,'Non-technical electives']];
+ $('#kpis').innerHTML=K.map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+}
+
+function rowHTML(r,t,ti,A){
+ const i=ri(r,t),lk=t.lock;
+ const ck=checks(CAT[r.code]?r.code:(r.as||r.code),ti,A,r.id);
+ if(!lk){const q=eqCheck(r,ti,A);if(q)ck.push(q)}
+ const prev=A.some(x=>x.i.key===i.key&&x.ti<ti),later=A.some(x=>x.i.key===i.key&&x.ti>ti&&(x.r.g in PTS||x.r.g==='S'));
+ const lvl=ck.some(c=>c.l==='err')?'err':ck.some(c=>c.l==='warn')?'warn':'';
+ let main=esc(i.n),sub='';
+ if(r.host){
+  const el=i.k==='te'||i.k==='nte';
+  if(el){main=esc(r.host.n);sub=`BUT ${esc(r.host.code)} · recognised as ${esc(r.code)}${CAT[r.code]?' '+esc(CAT[r.code].n):''} (${KL[i.k]})`}
+  else sub=`BUT: ${esc(r.host.n)} · ${esc(r.host.code)}`;
+ }
+ let bd='';
+ if(prev)bd+='<span class="bd rt">Retake</span>';
+ if(later&&(r.g in PTS))bd+='<span class="bd">Repeated later</span>';
+ if(r.as)bd+=`<span class="bd">Counts as ${esc(r.as)}</span>`;
+ if((i.k==='te'||i.k==='nte')&&!r.host)bd+=`<span class="bd">${KL[i.k]}</span>`;
+ if(r.note)sub+=(sub?' · ':'')+esc(r.note);
+ let w=ck.map(c=>`<div class="w ${c.l}">${esc(c.m)}</div>`).join('');
+ if(!lk&&i.k==='te'){const m=bgMiss(r.code,ti,A);if(m.length)w+=`<div class="w bg">Helpful background not yet done: ${esc(m.map(b=>b+' '+cname(b)).join(', '))}</div>`}
+ const grade=lk?`<span class="gr" title="${r.g in PTS?PTS[r.g]+' points':''}">${esc(gl(r.g))}</span>`:`<select class="gs" data-t="${t.id}" data-r="${r.id}" aria-label="Grade for ${esc(r.code)}">${GRADES.map(g=>`<option value="${g}"${g===r.g?' selected':''}>${g===''?(t.st==='plan'?'Expected…':'—'):gl(g)}</option>`).join('')}</select>`;
+ const act=lk?(r.g in PTS||r.g==='U'?`<button class="ib" data-a="retake" data-t="${t.id}" data-r="${r.id}" title="Plan a retake in the selected semester" aria-label="Retake ${esc(r.code)}">↻</button>`:'')
+  :`<button class="ib" data-a="edit" data-t="${t.id}" data-r="${r.id}" title="Edit" aria-label="Edit ${esc(r.code)}">✎</button><button class="ib" data-a="rm" data-t="${t.id}" data-r="${r.id}" title="Send back to pool" aria-label="Remove ${esc(r.code)}">×</button>`;
+ return `<tr class="${lvl}${later&&lk?' old':''}"${lk?'':` draggable="true" data-drag="r:${t.id}:${r.id}"`}><td class="code"><b>${esc(r.code)}</b></td><td>${main}${sub?`<span class="sub">${sub}</span>`:''}${bd?`<div>${bd}</div>`:''}${w}</td><td class="n cr">${i.c}</td><td class="n">${i.e}</td><td>${grade}</td><td class="act">${act}</td></tr>`;
+}
+
+function termHTML(t,ti,A,st,no){
+ const s=st[ti],plan=t.st==='plan',sel=t.id===S.sel;
+ let sub=t.t==='summer'?'Summer school':`Semester ${no[t.id]}`;
+ sub+=t.st==='past'?' · completed':t.st==='erasmus'?` · Erasmus at ${t.place||'partner university'}`:' · planned';
+ let btns='';
+ if(t.st==='past')btns+=`<button class="sm" data-a="lock" data-t="${t.id}">${t.lock?'Edit':'Lock'}</button>`;
+ if(t.t==='spring'&&t.st==='plan'&&S.terms[ti+1]?.t!=='summer')btns+=`<button class="sm" data-a="add-summer" data-t="${t.id}">+ Summer</button>`;
+ if(t.t==='summer'&&!t.lock)btns+=`<button class="sm" data-a="intern" data-t="${t.id}" aria-pressed="${!!t.intern}">Internship: ${t.intern?'on':'off'}</button>`;
+ if(plan)btns+=`<button class="sm" data-a="rm-term" data-t="${t.id}" aria-label="Remove ${esc(label(t))}">Remove</button>`;
+ const basis=t.st==='erasmus'?`<div class="basis">Credits counted as <button class="sm" data-a="basis" data-v="ects" data-t="${t.id}" aria-pressed="${t.basis!=='iztech'}">BUT ECTS</button><button class="sm" data-a="basis" data-v="iztech" data-t="${t.id}" aria-pressed="${t.basis==='iztech'}">IZTECH course credits</button></div>`:'';
+ const rows=t.rows.map(r=>rowHTML(r,t,ti,A)).join('');
+ const empties=t.lock?'':Array.from({length:Math.max(0,(t.slots||6)-t.rows.length)},()=>'<tr class="empty"><td colspan="6"></td></tr>').join('');
+ const gt=plan?['Expected term GPA','Projected cumulative']:['Term GPA','Cumulative GPA'];
+ const showG=!plan||s.anyG;
+ const rc=t.lock?'':`<div class="rc"><button class="sm" data-a="slot+" data-t="${t.id}" ${(t.slots||6)>=10?'disabled':''}>+ Row</button><button class="sm" data-a="slot-" data-t="${t.id}" ${(t.slots||6)<=Math.max(6,t.rows.length)?'disabled':''}>− Row</button><span>${t.slots||6} of 10 rows</span></div>`;
+ return `<section class="term ${t.t} ${t.st}${sel?' sel':''}" data-t="${t.id}"><div class="th" data-a="sel" data-t="${t.id}"><div><h3>${esc(label(t))}</h3><p>${esc(sub)}${sel?' · adding here':''}</p></div><div class="tact">${btns}</div></div>${basis}${t.intern?`<div class="ib2"><b>Internship summer</b> (ME400/496 placement).${t.rows.length?' <span style="color:var(--err)">Summer school isn\'t allowed in the same summer as an internship: move these courses.</span>':' Keep this summer free of summer-school courses.'}</div>`:''}
+ <table><thead><tr><th>Code</th><th>Course</th><th class="n">Credits</th><th class="n">ECTS</th><th>Grade</th><th><span hidden>Actions</span></th></tr></thead><tbody>${rows}${empties}</tbody></table>
+ <div class="tf"><span><b>${s.cr}</b>credits</span><span><b>${s.ec}</b>ECTS</span><span>completed ${s.cc} | ${s.ce}</span>${showG?`<span class="g">${gt[0]} <b>${f2(s.yno)}</b></span><span class="g">${gt[1]} <b>${f2(s.gno)}</b></span>`:''}</div>${rc}</section>`;
+}
+
+function renderTerms(){
+ const A=attempts(),st=stats(),no=semNos();
+ const years=[];S.terms.forEach((t,ti)=>{let y=years[years.length-1];if(!y||y.y!==t.y)years.push(y={y:t.y,l:[]});y.l.push([t,ti])});
+ const full=S.terms.filter(t=>t.t!=='summer').length>=14;
+ $('#terms').innerHTML=years.map(y=>`<div class="yr"><h2>${esc(y.y.replace('-','–'))}</h2><div class="yg">${y.l.map(([t,ti])=>termHTML(t,ti,A,st,no)).join('')}</div></div>`).join('')
+  +`<div class="endb"><button class="btn pri" data-a="add-sem"${full?' disabled':''}>Add semester</button><button class="btn" data-a="add-sum">Add summer term</button><span>${full?'14 semesters reached. ':''}A summer term goes after the spring of the selected semester's year and doesn't count toward the 14.</span></div>`;
+}
+
+function renderPool(){
+ const A=attempts(),cov=coverage(A),ti=S.terms.findIndex(t=>t.id===S.sel),t=S.terms[ti];
+ const q=$('#q').value.trim().toLowerCase(),hide=$('#hideb').checked;
+ $('#target').innerHTML=t?`Click a course to add it to <b>${esc(label(t))}</b>, or drag it to any semester. Click a semester's title to add there instead.`:'Add a semester to start planning.';
+ const done=c=>cov.get(c.code)==='ok'||(c.g&&Object.values(CAT).some(x=>x.g===c.g&&cov.get(x.code)==='ok'));
+ const status=c=>{if(ti<0)return{k:'ok',s:''};const ck=checks(c.code,ti,A);const e=ck.find(x=>x.l==='err');if(e)return{k:'block',s:e.s};const w=ck.find(x=>x.l==='warn');if(w)return{k:'cond',s:w.s};const o=ck.find(x=>x.l==='info');if(o)return{k:'term',s:o.s};return{k:'ok',s:'Ready'}};
+ const tally={ok:new Set(),cond:new Set(),term:new Set(),block:new Set()};
+ const card=c=>{const s=status(c);if(c.k==='req')tally[s.k].add(c.g||c.code);
+  if(hide&&s.k==='block')return '';if(q&&!(c.code.toLowerCase().includes(q)||c.n.toLowerCase().includes(q)))return '';
+  const bg=c.bg.length&&ti>=0?`<span class="bgs">Background: ${c.bg.map(b=>{const ok=!bgMiss(c.code,ti,A).includes(b);return ok?`<s>${b} ✓</s>`:b}).join(', ')}</span>`:'';
+  const su=SUMMER[c.code]?`<span class="ex">Summer school: ran in ${yrs(SUMMER[c.code])}</span>`:'';
+  const eq=EQ[c.code]?`<span class="ex">Equivalents: ${EQ[c.code].map(e=>e[0]+(SUMMER[e[0]]?` (summer ${yrs(SUMMER[e[0]])})`:'')).join(', ')}. They count only after failing ${c.code} with FF or FD.</span>`:'';
+  return `<button class="pc ${s.k}" draggable="true" data-drag="c:${c.code}" data-code="${c.code}"><b>${c.code}</b><span>${esc(c.n)}</span><i>${c.c} cr · ${c.e} ECTS</i>${s.s?`<span class="ps">${esc(s.s)}</span>`:''}${bg}${su}${eq}</button>`};
+ const all=Object.values(CAT);
+ const failed=all.filter(c=>cov.get(c.code)==='fail'&&!done(c));
+ let h='';
+ if(failed.length)h+=`<div class="pg"><h4>Retake needed</h4>${failed.map(card).join('')}</div>`;
+ for(let y=1;y<=4;y++){
+  const list=all.filter(c=>c.k==='req'&&Math.ceil(c.s/2)===y&&!done(c)&&!failed.includes(c));
+  if(!list.length)continue;
+  let inner='',gs=new Set();
+  list.forEach(c=>{if(!c.g){inner+=card(c);return}if(gs.has(c.g))return;gs.add(c.g);const body=list.filter(x=>x.g===c.g).map(card).join('');if(body)inner+=`<h5>${esc(GROUPS[c.g])}</h5>${body}`});
+  if(inner)h+=`<div class="pg"><h4>Year ${y} required</h4>${inner}</div>`;
+ }
+ const tes=new Set(A.filter(x=>x.i.k==='te'&&!FAIL.has(x.r.g)).map(x=>x.i.key));
+ const tl=all.filter(c=>c.k==='te'&&!done(c)).map(card).join('');
+ h+=`<div class="pg"><h4>Technical electives · ${tes.size} of 5</h4><p>No official prerequisites. “Background” lists courses that would help; ✓ means done before the selected semester (my suggestion, not a rule).</p>${tl}</div>`;
+ h+=`<div class="pg"><h4>Non-technical electives</h4><p>The curriculum gives no list. Use Custom course to add one, with its type set to non-technical elective.</p></div>`;
+ $('#pl').innerHTML=h;
+ $('#sum').innerHTML=ti<0?'':`<span>Required courses for this semester:</span><span><b>${tally.ok.size}</b> ready</span><span><b>${tally.cond.size}</b> waiting on a grade</span><span><b>${tally.term.size}</b> not offered this term</span><span><b>${tally.block.size}</b> blocked</span>`;
+}
+
+/* ---------- actions ---------- */
+function mut(fn,msg){const snap=JSON.stringify(S);const r=fn();if(r===false)return;undo.push(snap);if(undo.length>60)undo.shift();edited=true;renderAll();save();if(msg)toast(msg,true)}
+let tt=null;
+function toast(m,u){$('#tm').textContent=m;$('#tu').hidden=!u;$('#toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>$('#toast').style.display='none',4500)}
+$('#tu').addEventListener('click',()=>{doUndo();$('#toast').style.display='none'});
+function doUndo(){if(!undo.length)return;S=JSON.parse(undo.pop());edited=true;renderAll();save()}
+const T=id=>S.terms.find(t=>t.id===id);
+
+function place(tid,row,quiet){
+ const t=T(tid);if(!t){toast('Select a semester first');return false}
+ if(t.lock){toast('That semester is locked. Use Edit on it first.');return false}
+ const key=row.as||row.code;
+ if(t.rows.some(r=>(r.as||r.code)===key)){toast(`${key} is already in ${label(t)}`);return false}
+ if(t.rows.length>=10){toast(`${label(t)} is full (10 rows)`);return false}
+ t.rows.push(row);if(t.rows.length>(t.slots||6))t.slots=t.rows.length;return true;
+}
+function addCourse(tid,code){
+ const c=CAT[code];if(!c)return;
+ mut(()=>{
+  if(c.g){const t=T(tid);if(t&&t.rows.some(r=>CAT[r.code]?.g===c.g)){toast(`Only one of ${GROUPS[c.g].split(':')[0].toLowerCase()} is needed`);return false}}
+  return place(tid,R(code,''));
+ },T(tid)?`${code} added to ${label(T(tid))}`:'');
+}
+function moveRow(from,rid,to){
+ if(from===to)return;
+ mut(()=>{const a=T(from),i=a.rows.findIndex(r=>r.id===rid);if(i<0)return false;const [r]=a.rows.splice(i,1);if(!place(to,r)){a.rows.splice(i,0,r);return false}},`Moved to ${label(T(to))}`);
+}
+function removeRow(tid,rid){mut(()=>{const t=T(tid);const i=t.rows.findIndex(r=>r.id===rid);if(i<0)return false;t.rows.splice(i,1)},'Sent back to the pool')}
+
+function act(a,b){
+ const tid=b.dataset.t,rid=b.dataset.r,t=T(tid);
+ switch(a){
+ case 'sel':if(t&&!t.lock){S.sel=tid;renderAll();save()}else if(t)toast('Completed semesters are locked. Use Edit to change one.');break;
+ case 'slot+':mut(()=>{if((t.slots||6)>=10)return false;t.slots=(t.slots||6)+1});break;
+ case 'slot-':mut(()=>{if((t.slots||6)<=Math.max(6,t.rows.length))return false;t.slots=(t.slots||6)-1});break;
+ case 'lock':mut(()=>{t.lock=!t.lock;if(!t.lock)t.slots=Math.max(t.slots||6,t.rows.length)});break;
+ case 'basis':mut(()=>{t.basis=b.dataset.v});break;
+ case 'intern':mut(()=>{t.intern=!t.intern},t.intern?'Internship removed from this summer':'Summer marked for your internship');break;
+ case 'rm-term':mut(()=>{S.terms=S.terms.filter(x=>x!==t)},`${label(t)} removed${t.rows.length?'; its courses went back to the pool':''}`);break;
+ case 'add-summer':mut(()=>{const i=S.terms.indexOf(t);const n={id:nid(),y:t.y,t:'summer',st:'plan',lock:false,slots:6,rows:[]};S.terms.splice(i+1,0,n);S.sel=n.id});break;
+ case 'add-sem':mut(()=>{const reg=S.terms.filter(x=>x.t!=='summer');if(reg.length>=14){toast('14 semesters is the limit');return false}const l=reg[reg.length-1];let y=l.y,tt2='spring';if(l.t==='spring'){tt2='fall';const a0=+y.slice(0,4)+1;y=`${a0}-${a0+1}`}const n={id:nid(),y,t:tt2,st:'plan',lock:false,slots:6,rows:[]};S.terms.push(n);S.sel=n.id},'Semester added');break;
+ case 'add-sum':{
+  const cur=T(S.sel);let sp=cur&&S.terms.find(x=>x.y===cur.y&&x.t==='spring');
+  if(cur&&cur.t==='summer'){toast(`${label(cur)} already exists`);break}
+  if(!sp){const c=S.terms.filter(x=>x.t==='spring'&&S.terms[S.terms.indexOf(x)+1]?.t!=='summer'&&x.st!=='past');sp=c[c.length-1]}
+  if(!sp){toast('Add a spring semester first');break}
+  const i=S.terms.indexOf(sp);if(S.terms[i+1]?.t==='summer'){toast(`${sp.y} Summer already exists`);break}
+  mut(()=>{const n={id:nid(),y:sp.y,t:'summer',st:'plan',lock:false,slots:6,rows:[]};S.terms.splice(i+1,0,n);S.sel=n.id},`${sp.y} Summer added`);break}
+ case 'rm':removeRow(tid,rid);break;
+ case 'edit':openDlg(tid,rid);break;
+ case 'retake':{const r=t.rows.find(x=>x.id===rid);const tgt=T(S.sel);if(!tgt){toast('Select a semester to retake it in');break}
+  const x={};['n','c','e','k','as'].forEach(k=>{if(r[k]!=null&&!r.host)x[k]=r[k]});mut(()=>place(S.sel,R(r.code,'',x)),`${r.code} retake added to ${label(tgt)}`);break}
+ case 'custom':openDlg(null,null);break;
+ case 'undo':doUndo();break;
+ case 'export':doExport();break;
+ case 'import':$('#file').click();break;
+ case 'reset':$('#cdlg').showModal();break;
+ }
+}
+
+/* dialog */
+let dlgCtx=null;
+$('#fg').innerHTML=GRADES.map(g=>`<option value="${g}">${g===''?'— / expected later':gl(g)}</option>`).join('');
+$('#fas').innerHTML='<option value="">— none —</option>'+Object.values(CAT).map(c=>`<option value="${c.code}">${c.code} ${esc(c.n)}</option>`).join('');
+$('#feq').innerHTML='<option value="">—</option>'+Object.entries(EQ).flatMap(([b,l])=>l.map(e=>`<option value="${b}|${e[0]}">${e[0]} ${esc(e[1])} → counts as ${b}</option>`)).join('');
+$('#feq').addEventListener('change',e=>{const [b,code]=e.target.value.split('|');const q=EQ[b]?.find(x=>x[0]===code);if(!q)return;
+ $('#fcode').value=q[0];$('#fname').value=q[1];$('#fc').value=q[2];$('#fe').value=q[3];$('#fk').value='req';$('#fas').value=b});
+function openDlg(tid,rid){
+ $('#feq').value='';$('#feqw').hidden=!!rid;
+ if(!tid){const t=T(S.sel);if(!t){toast('Add or select a semester first');return}dlgCtx={tid:S.sel,rid:null};$('#dt').textContent='Custom course';$('#dn').textContent=`Adds to ${label(t)}. Use it for courses outside the curriculum, transfers and substitutes.`;
+  $('#fcode').value='';$('#fname').value='';$('#fc').value=3;$('#fe').value=5;$('#fk').value='nte';$('#fas').value='';$('#fg').value='';$('#fnote').value='';}
+ else{const t=T(tid),r=t.rows.find(x=>x.id===rid),i=ri(r,t);dlgCtx={tid,rid};$('#dt').textContent=`Edit ${r.code}`;
+  $('#dn').textContent=r.host?`Erasmus course. ECTS here is the BUT ECTS; credits are used when the semester counts IZTECH course credits.`:'Changes apply to this row only.';
+  $('#fcode').value=r.code;$('#fname').value=r.host&&(i.k==='te'||i.k==='nte')?r.host.n:i.n;$('#fc').value=r.host?(r.c??CAT[r.code]?.c??3):i.c;$('#fe').value=i.e;$('#fk').value=i.k;$('#fas').value=r.as||'';$('#fg').value=r.g;$('#fnote').value=r.note||'';}
+ $('#dlg').showModal();setTimeout(()=>$('#fcode').focus(),0);
+}
+$('#frm').addEventListener('submit',ev=>{
+ if(ev.submitter?.value!=='ok'||!dlgCtx){dlgCtx=null;return}
+ const code=$('#fcode').value.trim().toUpperCase().replace(/\s+/g,'');if(!code)return;
+ const n=$('#fname').value.trim(),c=Math.max(0,+$('#fc').value||0),e=Math.max(0,+$('#fe').value||0),k=$('#fk').value,as=$('#fas').value,g=$('#fg').value,note=$('#fnote').value.trim();
+ const {tid,rid}=dlgCtx;dlgCtx=null;
+ if(!rid){mut(()=>{const x={n:n||code,c,e,k};if(as&&as!==code)x.as=as;if(note)x.note=note;return place(tid,R(code,g,x))},`${code} added`);return}
+ mut(()=>{const t=T(tid),r=t.rows.find(x=>x.id===rid);if(!r)return false;const c0=CAT[code]||{};
+  r.code=code;r.g=g;
+  if(r.host){const el=k==='te'||k==='nte';if(el)r.host.n=n||r.host.n;else if(n&&n!==c0.n)r.n=n;else delete r.n;r.host.e=e;r.c=c}
+  else{if(n&&n!==c0.n)r.n=n;else delete r.n;if(c!==c0.c)r.c=c;else delete r.c;if(e!==c0.e)r.e=e;else delete r.e}
+  if(k!==(c0.k||'other'))r.k=k;else delete r.k;
+  if(as&&as!==code)r.as=as;else delete r.as;
+  if(note)r.note=note;else delete r.note;
+ },'Course updated');
+});
+$('#cfrm').addEventListener('submit',ev=>{if(ev.submitter?.value==='ok')mut(()=>{S=initial()},'Plan reset')});
+
+/* export / import */
+async function doExport(){
+ const data=JSON.stringify(S,null,1);
+ try{const d=await window.claude?.use?.('downloads');if(d){await d.save({filename:'degree-plan.json',data});toast('Plan exported');return}}catch(e){}
+ try{await navigator.clipboard.writeText(data);toast('Plan copied to the clipboard as JSON')}catch(e){toast('Export is not available here')}
+}
+$('#file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const p=JSON.parse(await f.text());if(!valid(p))throw 0;mut(()=>{S=p},'Plan imported')}catch(err){toast('That file is not a saved plan')}});
+
+/* events */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');
+ if(b&&!(b.classList.contains('th')&&e.target.closest('button'))){if(b.disabled)return;act(b.dataset.a,b);return}
+ const pc=e.target.closest('.pc');if(pc){addCourse(S.sel,pc.dataset.code);return}
+ const em=e.target.closest('tr.empty');if(em){const t=em.closest('.term');if(t)act('sel',t)}
+});
+document.addEventListener('change',e=>{
+ const s=e.target;if(s.matches('select.gs')){const t=T(s.dataset.t),r=t?.rows.find(x=>x.id===s.dataset.r);if(r)mut(()=>{r.g=s.value})}
+ if(s.id==='hideb')renderPool();
+});
+$('#q').addEventListener('input',renderPool);
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!e.shiftKey&&!e.target.closest('input,select,textarea')){e.preventDefault();doUndo()}});
+document.addEventListener('dragstart',e=>{const d=e.target.closest?.('[data-drag]');if(!d)return;e.dataTransfer.setData('text/plain',d.dataset.drag);e.dataTransfer.effectAllowed='move'});
+document.addEventListener('dragover',e=>{const z=e.target.closest?.('.term,.pool');if(!z)return;if(z.classList.contains('term')&&T(z.dataset.t)?.lock)return;e.preventDefault();document.querySelectorAll('.drop').forEach(x=>x!==z&&x.classList.remove('drop'));z.classList.add('drop')});
+document.addEventListener('dragleave',e=>{const z=e.target.closest?.('.term,.pool');if(z&&!z.contains(e.relatedTarget))z.classList.remove('drop')});
+document.addEventListener('drop',e=>{
+ const z=e.target.closest?.('.term,.pool');document.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'));if(!z)return;e.preventDefault();
+ const d=e.dataTransfer.getData('text/plain')||'';const p=d.split(':');
+ if(z.classList.contains('pool')){if(p[0]==='r')removeRow(p[1],p[2]);return}
+ const tid=z.dataset.t;if(p[0]==='c')addCourse(tid,p[1]);else if(p[0]==='r')moveRow(p[1],p[2],tid);
+});
+document.addEventListener('dragend',()=>document.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop')));
+
+/* ---------- saving ---------- */
+const LS='degree-planner-me-v1';
+function status(m,bad){const s=$('#st');s.textContent=m;s.classList.toggle('bad',!!bad)}
+function save(){
+ try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+ if(mode==='local'){status('Saved in this browser only',1);return}
+ if(mode!=='db'||!loaded)return;
+ status('Saving…');clearTimeout(timer);timer=setTimeout(flush,700);
+}
+async function flush(){
+ if(!ref)return;if(saving){again=true;return}saving=true;
+ try{await ref.set({s:JSON.stringify(S),at:Date.now(),v:1});status('Saved')}catch(e){status('Not saved — will retry on your next change',1)}
+ saving=false;if(again){again=false;flush()}
+}
+function local(){
+ mode='local';
+ if(!fromHot&&!edited){try{const p=JSON.parse(localStorage.getItem(LS)||'null');if(valid(p)){S=p;renderAll()}}catch(e){}}
+ loaded=true;status('Saved in this browser only',1);if(edited)save();
+}
+async function connect(){
+ if(!window.claude?.use){local();return}
+ let done=false;
+ const tm=setTimeout(()=>{if(!done)status('Still loading your saved plan…',1)},10000);
+ try{
+  const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+  if(!d||!u){done=true;clearTimeout(tm);local();return}
+  const id=await u.id();ref=d.doc('data/users/'+id+'/plan');
+  const snap=await ref.get();done=true;clearTimeout(tm);mode='db';
+  if(snap.exists&&!fromHot){try{const p=JSON.parse(snap.data().s);if(valid(p)){const had=edited;S=p;undo=[];edited=false;renderAll();if(had)toast('Loaded your saved plan')}}catch(e){}}
+  loaded=true;status('Saved');
+  if(edited||fromHot)save();
+ }catch(e){done=true;clearTimeout(tm);local()}
+}
+function start(data){
+ if(data&&valid(data.s)){S=data.s;fromHot=true}
+ renderAll();connect();
+}
+window.claude?.hot?.snapshot?.(()=>({s:S}));
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
