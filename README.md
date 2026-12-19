@@ -15,6 +15,7 @@ A course planner laid out like a transcript. Plan your semesters, track grades a
 - **Summer school and exchange semesters**, including host-university courses recognised as your own.
 - **More than one program** at a time, each in its own tab, for double majors.
 - **Themes:** Retro, Ishtar, Bingsu, Iceberg light and VS Code, with colours from [Monkeytype](https://monkeytype.com), plus the original Orange. Use one theme everywhere, or switch that off to give each program tab its own. Add `?theme=vscode` to the address to try one.
+- **Transcript import:** drop your transcript PDF into Import and your completed semesters and grades fill in. It checks itself by recomputing every term GPA and comparing it with the GPAs printed on the transcript.
 - Plans are saved in your browser. Export and Import move a plan between devices as a JSON file.
 
 ## Programs included
@@ -36,6 +37,17 @@ Each program is one JSON file in [`programs/`](programs/). To add yours:
 4. Open the planner and check that your courses show up in the pool.
 
 [`programs/README.md`](programs/README.md) explains every field. Pull requests with new programs are welcome. Please link the official curriculum page in `source`.
+
+## Transcript import
+
+The transcript is read in your browser with [pdf.js](https://mozilla.github.io/pdf.js/) and never uploaded. Only semesters, course codes, credits and grades are kept; names, ID numbers and other personal details are ignored.
+
+It works without per-school setup when the transcript is a digital PDF (not a scan) with:
+
+- term headings with the academic year and term, like `2025-2026 Fall Semester` or `2024-2025 Yılı Güz Dönemi`
+- one course per line, starting with the course code and followed by its credits and letter grade
+
+Two-column layouts, with two terms side by side, are handled. Courses that aren't in the program file are added as "other" courses, or as equivalents when they're on the program's equivalency list. Tested with IZTECH and Anadolu University transcripts. If yours doesn't import, open an issue with a sample that has your personal details blacked out.
 
 ## Run it locally
 

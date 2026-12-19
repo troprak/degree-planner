@@ -141,6 +141,13 @@ dialog input,dialog select{font-size:16px;padding:7px 9px;border:1px solid var(-
 .tc input:checked+.sw{outline:3px solid var(--ink);outline-offset:2px}
 .tc input:focus-visible+.sw{outline:3px solid var(--acc);outline-offset:2px}
 dialog label.chk{display:flex;gap:8px;align-items:center;font-weight:400;font-size:14px}
+.dropz{display:grid;gap:4px;place-items:center;text-align:center;padding:26px 14px;border:2px dashed var(--frame);border-radius:8px;cursor:pointer;background:var(--soft)}
+.dropz.over{border-color:var(--acc);background:var(--accb)}
+.dropz span{font-size:13px;color:var(--mute)}
+#ires{font-size:14px;max-height:45vh;overflow:auto}
+#ires ul{margin:6px 0;padding-left:18px}
+#ires li{margin:2px 0}
+#ires .ok{color:var(--ink)}#ires .bad{color:var(--err)}#ires .warn{color:var(--warn)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -176,7 +183,7 @@ dialog label.chk{display:flex;gap:8px;align-items:center;font-weight:400;font-si
 </aside>
 </main>
 <div id="toast" role="status"><span id="tm"></span><button id="tu" hidden>Undo</button></div>
-<input type="file" id="file" accept=".json,application/json" hidden>
+<input type="file" id="file" accept=".pdf,.json,application/pdf,application/json" hidden>
 <dialog id="dlg"><form id="frm" method="dialog">
 <h3 id="dt">Custom course</h3>
 <p class="note" id="dn"></p>
@@ -188,6 +195,13 @@ dialog label.chk{display:flex;gap:8px;align-items:center;font-weight:400;font-si
 <label>Counts as (substitute or equivalent)<select id="fas"></select></label>
 <label>My note (shown under the course)<input id="fnote" maxlength="160" placeholder="e.g. heavy course, pair with a light load"></label>
 <div class="dbtn"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn pri" value="ok" id="fok">Save</button></div>
+</form></dialog>
+<dialog id="idlg"><form method="dialog" id="ifrm">
+<h3>Import</h3>
+<div id="drop" class="dropz" tabindex="0" role="button" aria-label="Choose a transcript PDF or saved plan to import"><b>Drop your transcript PDF here</b><span>or a saved plan (.json) · or click to choose a file</span></div>
+<p class="note">Your transcript is read in this browser and never uploaded. Only semesters, course codes, credits and grades are kept. It needs a digital PDF from your student portal; scanned copies have no text to read.</p>
+<div id="ires" aria-live="polite"></div>
+<div class="dbtn"><button class="btn" value="cancel">Cancel</button><button class="btn pri" value="ok" id="iok" hidden>Import</button></div>
 </form></dialog>
 <dialog id="tdlg"><form method="dialog">
 <h3>Theme</h3>
@@ -547,7 +561,7 @@ function act(a,b){
  case 'custom':openDlg(null,null);break;
  case 'undo':doUndo();break;
  case 'export':doExport();break;
- case 'import':$('#file').click();break;
+ case 'import':openImport();break;
  case 'reset':$('#cdlg').showModal();break;
  case 'theme':renderThemes();$('#tdlg').showModal();break;
  }
@@ -598,10 +612,66 @@ async function doExport(){
  try{const d=await window.claude?.use?.('downloads');if(d){await d.save({filename,data});toast('Plan exported');return}}catch(e){}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Plan exported');
 }
-$('#file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+$('#file').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)importFile(f)});
+async function importPlan(f){
  try{const p=JSON.parse(await f.text());if(!valid(p))throw 0;
   if(p.program&&p.program!==P.id){if(!PRG[p.program]){toast(`That plan is for ${p.program}, which isn't in programs/`);return}switchTo(p.program)}
-  mut(()=>{S=p;S.program=P.id},'Plan imported')}catch(err){toast('That file is not a saved plan')}});
+  mut(()=>{S=p;S.program=P.id},'Plan imported');$('#idlg').close()}catch(err){importMsg('<p class="bad">That file is not a saved plan.</p>')}
+}
+
+/* ---------- transcript import ---------- */
+let pending=null;
+const importMsg=h=>{$('#ires').innerHTML=h;$('#iok').hidden=!pending};
+function openImport(){pending=null;importMsg('');if(!$('#idlg').open)$('#idlg').showModal()}
+function importFile(f){
+ openImport();
+ if(/\.pdf$/i.test(f.name)||f.type==='application/pdf')importTranscript(f);
+ else if(/\.json$/i.test(f.name)||f.type==='application/json')importPlan(f);
+ else importMsg('<p class="bad">Choose a transcript PDF or a saved plan (.json).</p>');
+}
+const tOrd=t=>+t.y.slice(0,4)*3+{fall:0,spring:1,summer:2}[t.t];
+const near=(v,x)=>Math.abs(v-x)<0.006||Math.abs(v-Math.floor(x*100)/100)<0.001;
+async function importTranscript(f){
+ importMsg('<p>Reading the transcript…</p>');
+ let mod,parsed;
+ try{mod=await import('./transcript.js');const pages=await mod.readPdf(await f.arrayBuffer());
+  if(!pages.some(p=>p.items.some(it=>it.s.trim()))){importMsg('<p class="bad">This PDF has no text to read, so it is probably a scan or a photo. Download the digital transcript from your student portal and try that.</p>');return}
+  parsed=mod.parseTranscript(pages,P.grades.options)}
+ catch(e){importMsg('<p class="bad">The PDF could not be read. The reader loads from the internet the first time, so check your connection, then try again.</p>');return}
+ if(!parsed.terms.length){importMsg(`<p class="bad">No semesters with courses were found. The importer looks for headings like “2025-2026 Fall Semester” and lines that start with a course code. If your school's transcript looks different, please open an issue on GitHub with a sample that has your personal details blacked out.</p>`);return}
+ const eqOf={};Object.entries(EQ).forEach(([b,l])=>l.forEach(e=>eqOf[e[0]]=b));
+ let known=0,count=0;const unknown=[];
+ const terms=parsed.terms.map(t=>{
+  const seen=new Set(),rows=[];
+  t.rows.forEach(x=>{if(seen.has(x.code))return;seen.add(x.code);count++;const c0=CAT[x.code],r=R(x.code,x.g);
+   if(c0){known++;if(P.credits&&x.c!=null&&x.c!==c0.c)r.c=x.c;if(x.e!=null&&x.e!==c0.e)r.e=x.e}
+   else{const base=eqOf[x.code];Object.assign(r,{n:mod.titleCase(x.name)||x.code,c:P.credits?(x.c??0):(x.e??0),e:x.e??0,k:base?'req':'other'});if(base)r.as=base;unknown.push(r)}
+   rows.push(r)});
+  const done=rows.every(r=>r.g&&r.g!=='P');
+  return {id:nid(),y:t.y,t:t.t,st:done?'past':'plan',lock:done,slots:Math.max(6,rows.length),rows,gpas:t.gpas};
+ });
+ const lastOrd=Math.max(...terms.map(tOrd)),keep=S.terms.filter(t=>tOrd(t)>lastOrd);
+ const next={...S,program:P.id,terms:[...terms.map(({gpas,...t})=>t),...keep]};
+ const saved=S;S=next;const st=stats();S=saved;
+ let li='';terms.forEach((t,i)=>{const s=st[i];
+  const g=s.yno==null?'no letter grades yet':`term GPA ${f2(s.yno)} ${t.gpas.some(v=>near(v,s.yno))?'<span class="ok">✓</span>':'<span class="warn">(not found on the transcript)</span>'}`;
+  li+=`<li><b>${esc(label(t))}</b> · ${t.rows.length} courses · ${g}</li>`});
+ const lt=st[terms.length-1],all=[...parsed.headerGpas,...terms.flatMap(t=>t.gpas)];
+ const cum=lt.gno==null?'':lt.gno!=null&&all.some(v=>near(v,lt.gno))?`<p class="ok"><b>Cumulative GPA ${f2(lt.gno)} ✓ matches the transcript.</b></p>`:`<p class="warn"><b>Cumulative GPA ${f2(lt.gno)} wasn't found on the transcript.</b> Check the semesters marked above, then fix any grade after importing.</p>`;
+ let h=`<p><b>Found ${terms.length} semesters and ${count} courses</b>${parsed.twoCol?' (two-column layout)':''}.</p><ul>${li}</ul>${cum}`;
+ if(count&&known/count<0.5)h+=`<p class="bad">Most of these courses aren't in the ${esc(P.name)} course list. Is this the right program tab?</p>`;
+ if(unknown.length)h+=`<p>Not in this program's course list: ${unknown.map(r=>`${esc(r.code)} ${r.as?`(counts as ${esc(r.as)}, from the equivalency list)`:'(added as “other”)'}`).join(', ')}. You can change a course's type with ✎ after importing.</p>`;
+ h+=keep.length?`<p class="note">Your ${keep.length} planned semester${keep.length>1?'s':''} after ${esc(label(terms[terms.length-1]))} stay as they are. Earlier semesters are replaced by the transcript.</p>`:S.terms.length?'<p class="note">This replaces the semesters in your current plan.</p>':'';
+ pending=next;importMsg(h);
+}
+$('#ifrm').addEventListener('submit',ev=>{if(ev.submitter?.value==='ok'&&pending){const n=pending;pending=null;mut(()=>{S=n},'Transcript imported. Check any courses marked in red or orange.')}else pending=null});
+const dz=$('#drop');
+dz.addEventListener('click',()=>$('#file').click());
+dz.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}});
+const hasFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
+document.addEventListener('dragover',e=>{if(!hasFiles(e))return;e.preventDefault();dz.classList.toggle('over',!!e.target.closest?.('#drop'))});
+document.addEventListener('dragleave',e=>{if(hasFiles(e)&&!e.relatedTarget)dz.classList.remove('over')});
+document.addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f&&S)importFile(f)});
 
 /* events */
 document.addEventListener('click',e=>{
