@@ -206,18 +206,19 @@ dialog label.chk{display:flex;gap:8px;align-items:center;font-weight:400;font-si
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cap=s=>s[0].toUpperCase()+s.slice(1);
-/* ---------- themes ---------- */
+/* ---------- themes: palettes from Monkeytype (monkeytype.com), with text colours adjusted for readable contrast ---------- */
 const THEMES={
- cream:{name:'Cream',scheme:'light',v:{bg:'#efe6d3',ink:'#3a342b',mute:'#7f7464',line:'#dacdb3',frame:'#cbbb9c',soft:'#e6dbc4',acc:'#9c6b3c',accd:'#85582d',accb:'#e5d5b8',err:'#a3403a',errb:'#efd9cd',warn:'#875c10',warnb:'#ebdcba',info:'#3d6585',top:'#e3d6bb',topInk:'#3a342b',tab:'#3a342b14',tabOn:'#3a342b',tabOnInk:'#efe6d3'}},
- graphite:{name:'Graphite',scheme:'dark',v:{bg:'#2b2d30',ink:'#d6d4ca',mute:'#85878b',line:'#3b3e42',frame:'#44474c',soft:'#33363a',acc:'#bdbbb1',accd:'#e4e2d8',accb:'#3c3f43',err:'#e2737c',errb:'#3e2b2f',warn:'#d8b26b',warnb:'#3b3427',info:'#93b3d0',top:'#222427',topInk:'#d6d4ca',tab:'#ffffff12',tabOn:'#d6d4ca',tabOnInk:'#222427'}},
- bw:{name:'Black & white',scheme:'light',v:{bg:'#ffffff',ink:'#000000',mute:'#333333',line:'#b0b0b0',frame:'#000000',soft:'#efefef',acc:'#000000',accd:'#000000',accb:'#e6e6e6',err:'#c00000',errb:'#fde7e7',warn:'#7a4a00',warnb:'#fff2d9',info:'#0b3d91',top:'#000000',topInk:'#ffffff',tab:'#ffffff2e',tabOn:'#ffffff',tabOnInk:'#000000'}},
- wb:{name:'White on black',scheme:'dark',v:{bg:'#000000',ink:'#ffffff',mute:'#d0d0d0',line:'#5a5a5a',frame:'#ffffff',soft:'#151515',acc:'#ffffff',accd:'#ffffff',accb:'#262626',err:'#ff6b6b',errb:'#350e0e',warn:'#ffc966',warnb:'#2f2510',info:'#a3c8ff',top:'#ffffff',topInk:'#000000',tab:'#0000001f',tabOn:'#000000',tabOnInk:'#ffffff'}},
+ retro:{name:'Retro',scheme:'light',v:{bg:'#dad3c1',ink:'#1d1b17',mute:'#5d5950',line:'#c0b9a9',frame:'#ada798',soft:'#cfc8b7',acc:'#1d1b17',accd:'#1d1b17',accb:'#b8b2a2',err:'#86444a',errb:'#d6c1b3',warn:'#785312',warnb:'#daccae',info:'#315a8d',top:'#c8c3b3',topInk:'#1d1b17',tab:'#1d1b1714',tabOn:'#1d1b17',tabOnInk:'#dad3c1'}},
+ ishtar:{name:'Ishtar',scheme:'dark',v:{bg:'#202020',ink:'#fae1c3',mute:'#93887b',line:'#3f3b37',frame:'#544e47',soft:'#2d2c2a',acc:'#b0291b',accd:'#bf7872',accb:'#341e1c',err:'#d26a61',errb:'#39201d',warn:'#d9a54a',warnb:'#3e3527',info:'#7fb0e8',top:'#2a2a2a',topInk:'#fae1c3',tab:'#ffffff10',tabOn:'#91170c',tabOnInk:'#fae1c3'}},
+ bingsu:{name:'Bingsu',scheme:'light',v:{bg:'#b8a7aa',ink:'#271e21',mute:'#48373d',line:'#a49497',frame:'#958689',soft:'#af9fa2',acc:'#83616e',accd:'#4c3840',accb:'#ae9a9f',err:'#7b1037',errb:'#b28f99',warn:'#51380c',warnb:'#bda79b',info:'#223e62',top:'#83616e',topInk:'#ebe6ea',tab:'#ffffff24',tabOn:'#ebe6ea',tabOnInk:'#48373d'}},
+ iceberg_light:{name:'Iceberg light',scheme:'light',v:{bg:'#e8e9ec',ink:'#33374c',mute:'#646772',line:'#cfd0d6',frame:'#bdbec6',soft:'#dddee2',acc:'#2d539e',accd:'#2d539e',accb:'#c6cede',err:'#ab4466',errb:'#e4d1da',warn:'#895f14',warnb:'#e6ded2',info:'#3968a3',top:'#ccceda',topInk:'#33374c',tab:'#33374c14',tabOn:'#2d539e',tabOnInk:'#ffffff'}},
+ vscode:{name:'VS Code',scheme:'dark',v:{bg:'#1e1e1e',ink:'#d4d4d4',mute:'#8a8a8a',line:'#373737',frame:'#4a4a4a',soft:'#292929',acc:'#007acc',accd:'#248dd3',accb:'#192f3d',err:'#f44747',errb:'#402525',warn:'#d9a54a',warnb:'#3c3425',info:'#7fb0e8',top:'#252526',topInk:'#d4d4d4',tab:'#ffffff10',tabOn:'#007acc',tabOnInk:'#ffffff'}},
  orange:{name:'Orange',scheme:null,sw:{bg:'#ffffff',ink:'#141210',top:'#ff4a1c',topInk:'#140b07',acc:'#ff4a1c'}}
 };
 const TKEY='degree-planner:theme';
 const TV=['bg','ink','mute','line','frame','soft','acc','accd','accb','err','errb','warn','warnb','info','top','topInk','tab','tabOn','tabOnInk'];
 let TMEM=null;
-function tget(){let t=TMEM||{};try{t=JSON.parse(localStorage.getItem(TKEY)||'null')||t}catch(e){}return {uniform:t.uniform!==false,all:THEMES[t.all]?t.all:'cream',per:t.per||{}}}
+function tget(){let t=TMEM||{};try{t=JSON.parse(localStorage.getItem(TKEY)||'null')||t}catch(e){}return {uniform:t.uniform!==false,all:THEMES[t.all]?t.all:'retro',per:t.per||{}}}
 function tset(t){TMEM=t;try{localStorage.setItem(TKEY,JSON.stringify(t))}catch(e){}}
 const tfor=pid=>{const t=tget();return t.uniform||!pid?t.all:(THEMES[t.per[pid]]?t.per[pid]:t.all)};
 function applyTheme(){
