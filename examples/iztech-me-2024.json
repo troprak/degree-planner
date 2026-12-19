@@ -1,0 +1,223 @@
+{
+ "v": 2,
+ "program": "iztech-me-2024",
+ "sel": "t7",
+ "terms": [
+   {
+    "id": "t1",
+    "y": "2024-2025",
+    "t": "fall",
+    "st": "past",
+    "lock": true,
+    "slots": 8,
+    "rows": [
+      {"id": "r1", "code": "CHEM121", "g": "BB"},
+      {"id": "r2", "code": "CHEM141", "g": "AA"},
+      {"id": "r3", "code": "ENG101", "g": "BA"},
+      {"id": "r4", "code": "MATH101", "g": "S"},
+      {"id": "r5", "code": "MATH141", "g": "CB"},
+      {"id": "r6", "code": "ME101", "g": "BA"},
+      {"id": "r7", "code": "ME113", "g": "BB"},
+      {"id": "r8", "code": "PHYS121", "g": "CC"}
+     ]
+   },
+   {
+    "id": "t2",
+    "y": "2024-2025",
+    "t": "spring",
+    "st": "past",
+    "lock": true,
+    "slots": 7,
+    "rows": [
+      {"id": "r9", "code": "CS106", "g": "DD"},
+      {"id": "r10", "code": "ENG102", "g": "BA"},
+      {"id": "r11", "code": "GCC101", "g": "S"},
+      {"id": "r12", "code": "MATH142", "g": "DD"},
+      {"id": "r13", "code": "ME114", "g": "CC"},
+      {"id": "r14", "code": "ME150", "g": "BA"},
+      {"id": "r15", "code": "PHYS122", "g": "DC"}
+     ]
+   },
+   {
+    "id": "t3",
+    "y": "2024-2025",
+    "t": "summer",
+    "st": "past",
+    "lock": true,
+    "slots": 2,
+    "rows": [
+      {"id": "r16", "code": "MATH142", "g": "BB"},
+      {"id": "r17", "code": "PHYS122", "g": "CB"}
+     ]
+   },
+   {
+    "id": "t4",
+    "y": "2025-2026",
+    "t": "fall",
+    "st": "past",
+    "lock": true,
+    "slots": 7,
+    "rows": [
+      {"id": "r18", "code": "ECON205", "g": "BA"},
+      {"id": "r19", "code": "HIST201", "g": "S"},
+      {"id": "r20", "code": "MATH255", "g": "BB"},
+      {"id": "r21", "code": "ME207", "g": "CB"},
+      {"id": "r22", "code": "ME221", "g": "BB"},
+      {"id": "r23", "code": "ME251", "g": "BA"},
+      {"id": "r24", "code": "TURK201", "g": "S"}
+     ]
+   },
+   {
+    "id": "t5",
+    "y": "2025-2026",
+    "t": "spring",
+    "st": "past",
+    "lock": true,
+    "slots": 9,
+    "rows": [
+      {
+       "id": "r25",
+       "code": "BE102",
+       "g": "BA",
+       "n": "Introduction to Programming",
+       "c": 3,
+       "e": 5,
+       "k": "req",
+       "as": "CS106"
+      },
+      {"id": "r26", "code": "EE210", "g": "FF"},
+      {"id": "r27", "code": "HIST202", "g": "S"},
+      {
+       "id": "r28",
+       "code": "MAN217",
+       "g": "BB",
+       "n": "Fundamentals of Management and Leadership",
+       "c": 3,
+       "e": 5,
+       "k": "nte"
+      },
+      {"id": "r29", "code": "ME208", "g": "CB"},
+      {"id": "r30", "code": "ME222", "g": "CC"},
+      {"id": "r31", "code": "ME224", "g": "BB"},
+      {"id": "r32", "code": "ME242", "g": "CB"},
+      {"id": "r33", "code": "TURK202", "g": "S"}
+     ]
+   },
+   {
+    "id": "t6",
+    "y": "2026-2027",
+    "t": "fall",
+    "st": "exchange",
+    "lock": false,
+    "basis": "ects",
+    "place": "Białystok University of Technology",
+    "hostShort": "BUT",
+    "slots": 6,
+    "rows": [
+      {
+       "id": "r34",
+       "code": "EE210",
+       "g": "P",
+       "host": {"code": "IS-FEE-10070W", "n": "Electrical Circuits 1", "e": 7}
+      },
+      {
+       "id": "r35",
+       "code": "MAN203",
+       "g": "P",
+       "n": "Project Management",
+       "c": 3,
+       "e": 6,
+       "k": "nte",
+       "host": {"code": "IS-FM-00009W", "n": "Project management", "e": 6}
+      },
+      {
+       "id": "r36",
+       "code": "ME331",
+       "g": "P",
+       "host": {"code": "IS-FME-00132W", "n": "Kinematics and Dynamics of Machines", "e": 4}
+      },
+      {
+       "id": "r37",
+       "code": "ME423",
+       "g": "P",
+       "host": {"code": "IS-FME-00157W", "n": "Combustion Engines and Fuels", "e": 4}
+      },
+      {
+       "id": "r38",
+       "code": "ME323",
+       "g": "P",
+       "host": {"code": "IS-FME-00164W", "n": "Manufacturing Techniques", "e": 4}
+      },
+      {
+       "id": "r39",
+       "code": "ME311",
+       "g": "P",
+       "host": {"code": "IS-MER0058W", "n": "Fundamentals of Mechanical Engineering I", "e": 5}
+      }
+     ]
+   },
+   {
+    "id": "t7",
+    "y": "2026-2027",
+    "t": "spring",
+    "st": "plan",
+    "lock": false,
+    "slots": 6,
+    "rows": [
+      {"id": "r40", "code": "ENG302", "g": ""},
+      {"id": "r41", "code": "ME312", "g": ""},
+      {"id": "r42", "code": "ME332", "g": ""},
+      {"id": "r43", "code": "ME328", "g": ""},
+      {"id": "r44", "code": "ME352", "g": ""},
+      {"id": "r45", "code": "ME478", "g": ""}
+     ]
+   },
+   {
+    "id": "t8",
+    "y": "2026-2027",
+    "t": "summer",
+    "st": "plan",
+    "lock": false,
+    "intern": true,
+    "slots": 6,
+    "rows": []
+   },
+   {
+    "id": "t9",
+    "y": "2027-2028",
+    "t": "fall",
+    "st": "plan",
+    "lock": false,
+    "slots": 7,
+    "rows": [
+      {
+       "id": "r46",
+       "code": "ME300",
+       "g": "",
+       "note": "Internship done in an earlier summer; register for the course here"
+      },
+      {"id": "r47", "code": "ME301", "g": ""},
+      {"id": "r48", "code": "ME341", "g": ""},
+      {"id": "r49", "code": "ME343", "g": ""},
+      {"id": "r50", "code": "ME401", "g": ""},
+      {"id": "r51", "code": "ME409", "g": ""},
+      {"id": "r52", "code": "ME466", "g": ""}
+     ]
+   },
+   {
+    "id": "t10",
+    "y": "2027-2028",
+    "t": "spring",
+    "st": "plan",
+    "lock": false,
+    "slots": 6,
+    "rows": [
+      {"id": "r53", "code": "ME302", "g": ""},
+      {"id": "r54", "code": "ME404", "g": ""},
+      {"id": "r55", "code": "ME496", "g": ""},
+      {"id": "r56", "code": "ME470", "g": ""},
+      {"id": "r57", "code": "ME433", "g": ""}
+     ]
+   }
+  ]
+}

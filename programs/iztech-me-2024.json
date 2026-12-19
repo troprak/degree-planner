@@ -1,0 +1,683 @@
+{
+ "id": "iztech-me-2024",
+ "name": "Mechanical Engineering",
+ "school": "İzmir Institute of Technology",
+ "short": "IZTECH",
+ "curriculum": "2024–2025 curriculum",
+ "source": "https://me.iyte.edu.tr/en/current-undergraduate-curriculum_v1/",
+ "credits": true,
+ "creditName": "IZTECH credits",
+ "maxSemesters": 14,
+ "offering": {"kinds": ["req"], "note": "Required courses in odd semesters run in fall, even semesters in spring."},
+ "grades": {
+  "points": {"AA": 4, "BA": 3.5, "BB": 3, "CB": 2.5, "CC": 2, "DC": 1.5, "DD": 1, "FD": 0.5, "FF": 0, "NA": 0},
+  "pass": ["AA", "BA", "BB", "CB", "CC", "DC", "DD", "S"],
+  "fail": ["FF", "FD", "NA", "W", "U"],
+  "options": ["AA", "BA", "BB", "CB", "CC", "DC", "DD", "FD", "FF", "S", "U", "W", "NA", "P"],
+  "nonGpa": ["S", "U"],
+  "notTaken": ["W", "NA"],
+  "withdrawn": ["W"]
+ },
+ "kinds": {"te": "technical elective", "nte": "non-technical elective"},
+ "electives": [
+   {
+    "kind": "te",
+    "label": "Technical electives",
+    "count": 5,
+    "note": "No official prerequisites. “Background” lists courses that would help; ✓ means done before the selected semester (a suggestion, not a rule)."
+   },
+   {
+    "kind": "nte",
+    "label": "Non-technical electives",
+    "count": 2,
+    "note": "The curriculum gives no list. Use Custom course to add one, with its type set to non-technical elective."
+   }
+  ],
+ "groups": {
+  "int1": "Internship I: choose one",
+  "eng": "Technical writing: choose one",
+  "int2": "Industrial internship: choose one",
+  "des": "Engineering design: choose one"
+ },
+ "summer": {
+  "internshipGroup": "int2",
+  "history": {
+   "PHYS121": [2025],
+   "PHYS122": [2025],
+   "MATH141": [2025, 2026],
+   "MATH142": [2025, 2026],
+   "MATH255": [2025, 2026],
+   "ME301": [2025],
+   "ENG101": [2025, 2026],
+   "ENG102": [2025, 2026],
+   "ENG302": [2025, 2026],
+   "CE272": [2026],
+   "CHE312": [2025, 2026]
+  },
+  "historyLabel": "the 2025 or 2026 summer schools",
+  "internshipRule": "Summer school is not allowed in the same summer as an internship."
+ },
+ "equivalents": {
+  "failGrades": ["FF", "FD"],
+  "blockGrades": ["W", "NA"],
+  "department": "ME",
+  "list": {
+   "ME207": [["ESE201", "Thermodynamics I", 3, 6]],
+   "ME208": [["ESE202", "Thermodynamics II", 3, 6]],
+   "ME301": [
+     ["CHE222", "Fluid Mechanics I", 4, 6],
+     ["ESE311", "Fluid Mechanics I", 3, 6],
+     ["CE272", "Fluid Mechanics", 3, 4]
+    ],
+   "ME352": [["EE362", "Feedback Control Systems", 4, 6]],
+   "ME224": [["CE224", "Mechanics of Materials", 3, 5]],
+   "ME221": [["CE122", "Statics", 3, 7]],
+   "EE210": [["ESE230", "Fundamentals of Electrical and Electronic Circuits", 3, 4]],
+   "CS106": [
+     ["PHOT110", "Introduction to Programming", 3, 4],
+     ["ESE104", "Introduction to Computer Programming", 3, 4],
+     ["MSE120", "Introduction to Computer Programming", 3, 4],
+     ["ENV104", "Computer Programming", 3, 6],
+     ["CE240", "Basic Computer Programming", 3, 5],
+     ["EE103", "Introduction to Programming", 4, 6],
+     ["BE102", "Introduction to Programming", 3, 5],
+     ["FE211", "Basic Programming for Engineers", 3, 5],
+     ["CENG113", "Programming Basics", 4, 7]
+    ]
+  }
+ },
+ "example": "examples/iztech-me-2024.json",
+ "courses": [
+   {"code": "CHEM121", "name": "General Chemistry I", "credits": 3, "ects": 5, "semester": 1},
+   {"code": "CHEM141", "name": "General Chemistry Laboratory I", "credits": 1, "ects": 2, "semester": 1},
+   {
+    "code": "ENG101",
+    "name": "Development of Reading and Writing Skills I",
+    "credits": 3,
+    "ects": 3,
+    "semester": 1
+   },
+   {"code": "MATH101", "name": "Precalculus", "credits": 0, "ects": 2, "semester": 1},
+   {"code": "MATH141", "name": "Basic Calculus I", "credits": 4, "ects": 5, "semester": 1},
+   {"code": "ME101", "name": "Introduction to Mechanical Engineering", "credits": 2, "ects": 5, "semester": 1},
+   {"code": "ME113", "name": "Computer Aided Engineering Drawing I", "credits": 3, "ects": 3, "semester": 1},
+   {"code": "PHYS121", "name": "General Physics I", "credits": 4, "ects": 7, "semester": 1},
+   {"code": "CS106", "name": "Basic Computer Science and Programming", "credits": 3, "ects": 5, "semester": 2},
+   {
+    "code": "ENG102",
+    "name": "Development of Reading and Writing Skills II",
+    "credits": 3,
+    "ects": 3,
+    "semester": 2,
+    "needsTaken": ["ENG101"]
+   },
+   {"code": "GCC101", "name": "Career Planning and Development", "credits": 0, "ects": 2, "semester": 2},
+   {
+    "code": "MATH142",
+    "name": "Basic Calculus II",
+    "credits": 4,
+    "ects": 6,
+    "semester": 2,
+    "needsPass": ["MATH101"],
+    "needsTaken": ["MATH141"]
+   },
+   {
+    "code": "ME114",
+    "name": "Computer Aided Engineering Drawing II",
+    "credits": 3,
+    "ects": 4,
+    "semester": 2,
+    "needsPass": ["ME113"]
+   },
+   {"code": "ME150", "name": "Materials Science and Engineering I", "credits": 3, "ects": 4, "semester": 2},
+   {
+    "code": "PHYS122",
+    "name": "General Physics II",
+    "credits": 4,
+    "ects": 8,
+    "semester": 2,
+    "needsTaken": ["PHYS121"]
+   },
+   {"code": "HIST201", "name": "Principles of Atatürk I", "credits": 0, "ects": 2, "semester": 3},
+   {"code": "TURK201", "name": "Turkish Language I", "credits": 0, "ects": 2, "semester": 3},
+   {"code": "ECON205", "name": "Principles of Economics", "credits": 3, "ects": 4, "semester": 3},
+   {
+    "code": "MATH255",
+    "name": "Differential Equations",
+    "credits": 4,
+    "ects": 6,
+    "semester": 3,
+    "needsTaken": ["MATH142"]
+   },
+   {"code": "ME207", "name": "Thermodynamics I", "credits": 3, "ects": 6, "semester": 3},
+   {
+    "code": "ME221",
+    "name": "Statics",
+    "credits": 3,
+    "ects": 5,
+    "semester": 3,
+    "needsTaken": ["MATH142", "PHYS121"]
+   },
+   {
+    "code": "ME251",
+    "name": "Materials Science and Engineering II",
+    "credits": 3,
+    "ects": 5,
+    "semester": 3,
+    "needsTaken": ["ME150"]
+   },
+   {"code": "HIST202", "name": "Principles of Atatürk II", "credits": 0, "ects": 2, "semester": 4},
+   {"code": "TURK202", "name": "Turkish Language II", "credits": 0, "ects": 2, "semester": 4},
+   {
+    "code": "EE210",
+    "name": "Fundamentals of Electrical and Electronic Circuits",
+    "credits": 3,
+    "ects": 4,
+    "semester": 4,
+    "needsTaken": ["PHYS122"]
+   },
+   {
+    "code": "ME208",
+    "name": "Thermodynamics II",
+    "credits": 3,
+    "ects": 6,
+    "semester": 4,
+    "needsPass": ["ME207"]
+   },
+   {
+    "code": "ME222",
+    "name": "Dynamics",
+    "credits": 3,
+    "ects": 5,
+    "semester": 4,
+    "needsPass": ["ME221", "MATH142"]
+   },
+   {
+    "code": "ME224",
+    "name": "Strength of Materials",
+    "credits": 3,
+    "ects": 5,
+    "semester": 4,
+    "needsPass": ["ME221"],
+    "needsTaken": ["MATH142"]
+   },
+   {
+    "code": "ME242",
+    "name": "Applied Mathematics for Engineers",
+    "credits": 4,
+    "ects": 6,
+    "semester": 4,
+    "needsPass": ["MATH142"]
+   },
+   {"code": "ME300", "name": "Machining Internship", "credits": 0, "ects": 7, "semester": 5, "group": "int1"},
+   {
+    "code": "ME396",
+    "name": "Metal Forming and Casting Internship",
+    "credits": 0,
+    "ects": 7,
+    "semester": 5,
+    "group": "int1"
+   },
+   {
+    "code": "ME301",
+    "name": "Fluid Mechanics I",
+    "credits": 3,
+    "ects": 5,
+    "semester": 5,
+    "needsPass": ["MATH255"],
+    "needsTaken": ["MATH142", "PHYS121"]
+   },
+   {
+    "code": "ME311",
+    "name": "Machine Elements I",
+    "credits": 3,
+    "ects": 4,
+    "semester": 5,
+    "needsTaken": ["ME114", "ME224"]
+   },
+   {"code": "ME323", "name": "Manufacturing Processes", "credits": 3, "ects": 4, "semester": 5},
+   {
+    "code": "ME331",
+    "name": "Theory of Machines I",
+    "credits": 3,
+    "ects": 4,
+    "semester": 5,
+    "needsTaken": ["ME222"]
+   },
+   {
+    "code": "ME341",
+    "name": "Heat Transfer",
+    "credits": 4,
+    "ects": 5,
+    "semester": 5,
+    "needsPass": ["MATH255"],
+    "needsTaken": ["ME207"]
+   },
+   {
+    "code": "ME343",
+    "name": "Numerical Methods in Engineering",
+    "credits": 3,
+    "ects": 3,
+    "semester": 5,
+    "needsTaken": ["CS106", "MATH255"]
+   },
+   {
+    "code": "ENG301",
+    "name": "Technical Writing and Communication",
+    "credits": 3,
+    "ects": 3,
+    "semester": 6,
+    "group": "eng"
+   },
+   {
+    "code": "ENG302",
+    "name": "Technical Writing and Communication",
+    "credits": 3,
+    "ects": 3,
+    "semester": 6,
+    "group": "eng"
+   },
+   {
+    "code": "ME302",
+    "name": "Fluid Mechanics II",
+    "credits": 3,
+    "ects": 6,
+    "semester": 6,
+    "needsPass": ["ME301"]
+   },
+   {
+    "code": "ME312",
+    "name": "Machine Elements II",
+    "credits": 3,
+    "ects": 6,
+    "semester": 6,
+    "needsTaken": ["ME311"]
+   },
+   {
+    "code": "ME328",
+    "name": "Manufacturing Engineering",
+    "credits": 3,
+    "ects": 5,
+    "semester": 6,
+    "needsTaken": ["ME323"]
+   },
+   {
+    "code": "ME332",
+    "name": "Theory of Machines II",
+    "credits": 3,
+    "ects": 5,
+    "semester": 6,
+    "needsPass": ["ME331"]
+   },
+   {
+    "code": "ME352",
+    "name": "System Analysis and Control",
+    "credits": 4,
+    "ects": 5,
+    "semester": 6,
+    "needsTaken": ["ME222"]
+   },
+   {
+    "code": "ME400",
+    "name": "Manufacturing-based Industrial Organisation Internship",
+    "credits": 0,
+    "ects": 9,
+    "semester": 7,
+    "group": "int2"
+   },
+   {
+    "code": "ME496",
+    "name": "Design-based Industrial Organisation Internship",
+    "credits": 0,
+    "ects": 9,
+    "semester": 7,
+    "group": "int2"
+   },
+   {"code": "ME401", "name": "Engineering Economics and Design", "credits": 4, "ects": 6, "semester": 7},
+   {"code": "ME409", "name": "Mechanical Engineering Laboratory", "credits": 3, "ects": 4, "semester": 7},
+   {
+    "code": "ME402",
+    "name": "Mechatronic System Design",
+    "credits": 4,
+    "ects": 12,
+    "semester": 8,
+    "needsPass": ["ME401"],
+    "group": "des"
+   },
+   {
+    "code": "ME404",
+    "name": "Thermal-Fluid Systems Design",
+    "credits": 4,
+    "ects": 12,
+    "semester": 8,
+    "needsPass": ["ME401"],
+    "group": "des"
+   },
+   {
+    "code": "ME406",
+    "name": "Manufacturing and Materials Design",
+    "credits": 4,
+    "ects": 12,
+    "semester": 8,
+    "needsPass": ["ME401"],
+    "group": "des"
+   },
+   {
+    "code": "ME421",
+    "name": "HVAC Equipment",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME208", "ME341"]
+   },
+   {
+    "code": "ME422",
+    "name": "Building Heating Systems: Fundamentals and Design",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME341"]
+   },
+   {
+    "code": "ME423",
+    "name": "Internal Combustion Engines",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME208"]
+   },
+   {
+    "code": "ME424",
+    "name": "Principles of Turbo Machinery",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME301", "ME208"]
+   },
+   {
+    "code": "ME425",
+    "name": "Heat Exchangers",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME341", "ME301"]
+   },
+   {
+    "code": "ME426",
+    "name": "Compressible Flows",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME301", "ME208"]
+   },
+   {
+    "code": "ME427",
+    "name": "Introduction to Renewable Energy Resources",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME208"]
+   },
+   {
+    "code": "ME428",
+    "name": "Introduction to Theoretical Combustion",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME208"]
+   },
+   {"code": "ME429", "name": "Refrigeration", "credits": 3, "ects": 5, "kind": "te", "background": ["ME208"]},
+   {"code": "ME430", "name": "Tribology", "credits": 3, "ects": 5, "kind": "te", "background": ["ME311"]},
+   {
+    "code": "ME431",
+    "name": "Mechanics of Composite Materials",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME224"]
+   },
+   {
+    "code": "ME432",
+    "name": "Introduction to Geothermal Energy",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME208"]
+   },
+   {
+    "code": "ME433",
+    "name": "Lean Manufacturing Techniques (newer curriculum)",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME323"]
+   },
+   {
+    "code": "ME436",
+    "name": "HVAC System Design",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME341"]
+   },
+   {
+    "code": "ME438",
+    "name": "Introduction to Computational Fluid Dynamics",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME301", "ME343"]
+   },
+   {
+    "code": "ME444",
+    "name": "Introduction to Microfluidics",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME301"]
+   },
+   {
+    "code": "ME445",
+    "name": "Automotive Engineering I",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME222"]
+   },
+   {
+    "code": "ME450",
+    "name": "Sustainable Hydrogen Production",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME208"]
+   },
+   {"code": "ME451", "name": "System Dynamics", "credits": 3, "ects": 5, "kind": "te", "background": ["ME352"]},
+   {
+    "code": "ME455",
+    "name": "Mechanical Vibrations",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME222", "MATH255"]
+   },
+   {
+    "code": "ME456",
+    "name": "Acoustics for Engineers",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["MATH255"]
+   },
+   {
+    "code": "ME457",
+    "name": "Introduction to Biomechanics",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME224"]
+   },
+   {
+    "code": "ME458",
+    "name": "Introduction to Solid Mechanics",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME224"]
+   },
+   {
+    "code": "ME460",
+    "name": "Introduction to Robot Technology",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME331"]
+   },
+   {
+    "code": "ME461",
+    "name": "Industrial Automation Systems",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["EE210"]
+   },
+   {
+    "code": "ME462",
+    "name": "Dynamic Modelling and Control of Robots",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME352"]
+   },
+   {
+    "code": "ME466",
+    "name": "Introduction to Artificial Intelligence",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["CS106"]
+   },
+   {
+    "code": "ME467",
+    "name": "Computer Aided Mechanical Design",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME311"]
+   },
+   {
+    "code": "ME469",
+    "name": "Control System Design",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME352"]
+   },
+   {
+    "code": "ME470",
+    "name": "Introduction to Aerodynamics",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME301"]
+   },
+   {
+    "code": "ME472",
+    "name": "Pneumatics and Hydraulics in Automation",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME301"]
+   },
+   {
+    "code": "ME473",
+    "name": "Dynamics of Machinery",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME331"]
+   },
+   {
+    "code": "ME477",
+    "name": "Introduction to Kinematic Synthesis of Planar Linkages",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME331"]
+   },
+   {
+    "code": "ME478",
+    "name": "Engineering Economy and Production Management",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ECON205"]
+   },
+   {
+    "code": "ME481",
+    "name": "Materials Characterization",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME251"]
+   },
+   {
+    "code": "ME482",
+    "name": "Materials Selection and Design",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME251"]
+   },
+   {
+    "code": "ME484",
+    "name": "Mechanical Behaviour of Materials",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME224", "ME251"]
+   },
+   {
+    "code": "ME486",
+    "name": "Advanced Manufacturing",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME323"]
+   },
+   {
+    "code": "ME488",
+    "name": "Introduction to Ceramics",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME251"]
+   },
+   {
+    "code": "ME490",
+    "name": "Introduction to Composite Materials",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME251"]
+   },
+   {
+    "code": "ME495",
+    "name": "Aircraft Performance",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME301"]
+   },
+   {
+    "code": "ME497",
+    "name": "Introduction to Gas Turbines",
+    "credits": 3,
+    "ects": 5,
+    "kind": "te",
+    "background": ["ME208", "ME301"]
+   },
+   {"code": "ME498", "name": "Supplementary Curricular Courses", "credits": 3, "ects": 5, "kind": "te"},
+   {"code": "ME499", "name": "Cooperative Education Course", "credits": 3, "ects": 5, "kind": "te"}
+  ]
+}
