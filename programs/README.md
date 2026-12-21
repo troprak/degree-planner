@@ -19,6 +19,7 @@ If your department isn't here, importing your transcript gives you a tab with on
 | `creditName` | no | Label for the credit field, like `IZTECH credits`. |
 | `totalECTS` | no | ECTS needed to graduate, shown as "x of total" for ECTS-only programs. |
 | `maxSemesters` | no | Maximum regular semesters. Default 14. |
+| `pool` | no | How the course pool groups required courses: by year (default) or `"semester"`. |
 | `offering.kinds` | no | Course kinds that follow the fall/spring rule: odd `semester` runs in fall, even in spring. |
 | `grades` | yes | The grade scale, below. |
 | `kinds` | no | Names for elective kinds, like `{"te": "technical elective"}`. `req` (required) and `other` always exist. |

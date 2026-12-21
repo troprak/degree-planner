@@ -23,7 +23,7 @@ A course planner laid out like a transcript. Plan your semesters, track grades a
 | Program | File |
 |---|---|
 | İzmir Institute of Technology, Mechanical Engineering, 2024–2025 curriculum (with an example plan) | [`programs/iztech-me-2024.json`](programs/iztech-me-2024.json) |
-| Anadolu University Open Education, Business Administration (English), 2026–2027 course list | [`programs/anadolu-aof-business-en.json`](programs/anadolu-aof-business-en.json) |
+| Anadolu University Open Education (distance learning), Business Administration (English), 2025–2026 course list | [`programs/anadolu-aof-business-en.json`](programs/anadolu-aof-business-en.json) |
 
 The data is typed in from published curricula and can go out of date. Check your department's official list before you register.
 

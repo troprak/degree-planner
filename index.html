@@ -497,13 +497,15 @@ function renderPool(){
  const failed=all.filter(c=>cov.get(c.code)==='fail'&&!done(c));
  let h='';
  if(failed.length)h+=`<div class="pg"><h4>Retake needed</h4>${failed.map(card).join('')}</div>`;
- const yMax=Math.ceil(Math.max(0,...all.map(c=>c.s))/2);
+ /* required courses grouped by year, or by semester when the program file asks for it */
+ const bySem=P.pool==='semester',grp=c=>bySem?c.s:Math.ceil(c.s/2);
+ const yMax=Math.max(0,...all.map(grp));
  for(let y=1;y<=yMax;y++){
-  const list=all.filter(c=>c.k==='req'&&Math.ceil(c.s/2)===y&&!done(c)&&!failed.includes(c));
+  const list=all.filter(c=>c.k==='req'&&grp(c)===y&&!done(c)&&!failed.includes(c));
   if(!list.length)continue;
   let inner='',gs=new Set();
   list.forEach(c=>{if(!c.g){inner+=card(c);return}if(gs.has(c.g))return;gs.add(c.g);const body=list.filter(x=>x.g===c.g).map(card).join('');if(body)inner+=`<h5>${esc(GROUPS[c.g]||c.g)}</h5>${body}`});
-  if(inner)h+=`<div class="pg"><h4>Year ${y} required</h4>${inner}</div>`;
+  if(inner)h+=`<div class="pg"><h4>${bySem?`Semester ${y}`:`Year ${y} required`}</h4>${inner}</div>`;
  }
  if(P.fromTranscript)h+=`<div class="pg"><h4>Course list</h4><p>Built from your transcript, so it has only the courses you've taken. Failed ones appear under Retake needed. Add new courses with Custom course.</p></div>`;
  (P.electives||[]).forEach(e=>{
