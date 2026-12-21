@@ -10,7 +10,7 @@ A course planner laid out like a transcript. Plan your semesters, track grades a
 
 - **Semester tables** with code, course name, credits, ECTS and grade, plus term and cumulative GPA, like a transcript.
 - **Course pool** of the curriculum courses you haven't taken. Click or drag one into a semester; remove it and it goes back.
-- **Warnings** for missing prerequisites, courses that only run in fall or spring, and equivalency rules.
+- **Warnings** for missing prerequisites, courses that only run in fall or spring, equivalency rules, and planned terms that go over the school's course-load limit.
 - **Retakes and substitutes:** a later grade replaces the earlier one in the GPA, and a course can count as another one.
 - **Summer school and exchange semesters**, including host-university courses recognised as your own.
 - **More than one program** at a time, each in its own tab, for double majors.
@@ -27,12 +27,23 @@ A course planner laid out like a transcript. Plan your semesters, track grades a
 
 The data is typed in from published curricula and can go out of date. Check your department's official list before you register.
 
+### Course-load limits
+
+A planned term that goes over its limit shows a red warning. It doesn't stop you adding the course.
+
+| Program | Fall and spring | Summer | Source |
+|---|---|---|---|
+| IZTECH Mechanical Engineering | none set | 3 courses, no credit limit | [Yaz Öğretimi Yönetmeliği (2025), article 11](https://ogrenciisleri.iyte.edu.tr/wp-content/uploads/sites/99/2025/05/%C4%B0YTE-Yaz-%C3%96%C4%9Fretimi-Y%C3%B6netmeli%C4%9Fi-27.05.2025.pdf) |
+| Anadolu AÖF Business Administration | 10 courses and 45 ECTS | 5 courses, no ECTS limit | [AÖF 2025–2026 student guide](https://globalcampus.anadolu.edu.tr/pluginfile.php/464084/mod_page/content/10/2025-2026%20%C3%96%C4%9Fretim%20Y%C4%B1l%C4%B1%20%C3%96%C4%9Frenci%20K%C4%B1lavuzu.pdf) |
+
+Limits are set per program with the `load` field, so they only apply to the programs above. Regulations change, so check your school's current rules.
+
 ## Add your department
 
 Each program is one JSON file in [`programs/`](programs/). To add yours:
 
 1. Copy the program file closest to yours. Use `iztech-me-2024.json` if your school has its own credits as well as ECTS, or `anadolu-aof-business-en.json` if it uses ECTS only.
-2. Change the `id`, names and grade scale, and replace the `courses` list with your curriculum.
+2. Change the `id`, names and grade scale, and replace the `courses` list with your curriculum. Set `load` to your school's course-load limits, or remove it if there are none.
 3. Add the file name to [`programs/index.json`](programs/index.json).
 4. Open the planner and check that your courses show up in the pool.
 
@@ -60,6 +71,8 @@ Two-column layouts, with two terms side by side, are handled. Tested with IZTECH
 3. Remove the transcript-only tab with the button on its yellow notice.
 
 Consider opening a pull request with the file so the next student from your department gets the full list straight away.
+
+**Course-load limits after importing.** Only planned semesters are checked against the limits. Completed semesters filled in from your transcript never show a warning, even if they hold more courses than the rule allows (a semester with grades still pending is imported as planned, so it is checked). A tab built from a transcript has no limits at all: if your school caps summer or regular semesters, add a `load` field to your program file (see [`programs/README.md`](programs/README.md)), or keep an eye on the counts yourself while planning.
 
 ## Run it locally
 
