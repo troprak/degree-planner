@@ -8,6 +8,7 @@
  "credits": false,
  "totalECTS": 240,
  "maxSemesters": 14,
+ "load": {"term": {"courses": 10, "ects": 45}, "summer": {"courses": 5}},
  "pool": "semester",
  "offering": {"kinds": ["req"], "note": "Courses in odd semesters run in fall, even semesters in spring."},
  "grades": {

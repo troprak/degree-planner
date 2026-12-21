@@ -90,6 +90,7 @@ tr.old td:not(.act){color:var(--mute)}
 .ib2{display:block;padding:8px 12px;font-size:13px;background:var(--soft);border-bottom:1px solid var(--line)}
 .pc .ex{grid-column:1/-1;font-size:13px;color:var(--mute)}
 .w.bg{color:var(--info);border-color:var(--info)}
+.lw{margin:8px 12px 0;font-size:14px}
 .bd{display:inline-block;font-size:13px;line-height:1.3;padding:0 6px;border-radius:3px;background:var(--soft);border:1px solid var(--line);margin:2px 4px 0 0;white-space:nowrap}
 .bd.rt{background:var(--accb);border-color:var(--acc)}
 select.gs{font-size:16px;width:96px;padding:3px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
@@ -433,6 +434,17 @@ function rowHTML(r,t,ti,A){
  return `<tr class="${lvl}${later&&lk?' old':''}"${lk?'':` draggable="true" data-drag="r:${t.id}:${r.id}"`}><td class="code"><b>${esc(r.code)}</b></td><td>${main}${sub?`<span class="sub">${sub}</span>`:''}${bd?`<div>${bd}</div>`:''}${w}</td>${P.credits?`<td class="n cr">${i.c}</td>`:''}<td class="n${P.credits?'':' cr'}">${i.e}</td><td>${grade}</td><td class="act">${act}</td></tr>`;
 }
 
+/* course-load limits from the program file: "load": {"term": {"courses", "ects"}, "summer": {"courses", "ects"}} */
+function loadWarn(t,s){
+ const sum=t.t==='summer',L=P.load?.[sum?'summer':'term'];
+ if(!L||t.st!=='plan')return '';
+ const n=t.rows.length,over=[];
+ if(L.courses&&n>L.courses)over.push(`${n} courses`);
+ if(L.ects&&s.ec>L.ects)over.push(`${s.ec} ECTS`);
+ if(!over.length)return '';
+ const lim=[L.courses&&`${L.courses} courses`,L.ects&&`${L.ects} ECTS`].filter(Boolean).join(' and ');
+ return `<div class="w err lw"><b>Over the limit:</b> ${over.join(' and ')}. ${esc(P.short||P.school)} allows up to ${lim} in ${sum?'a summer term':'a fall or spring semester'}.</div>`;
+}
 function termHTML(t,ti,A,st,no){
  const s=st[ti],plan=t.st==='plan',sel=t.id===S.sel,ex=isExchange(t);
  let sub=t.t==='summer'?'Summer school':`Semester ${no[t.id]}`;
@@ -452,7 +464,7 @@ function termHTML(t,ti,A,st,no){
  const gt=plan?['Expected term GPA','Projected cumulative']:['Term GPA','Cumulative GPA'];
  const showG=!plan||s.anyG;
  const rc=t.lock?'':`<div class="rc"><button class="sm" data-a="slot+" data-t="${t.id}" ${(t.slots||6)>=10?'disabled':''}>+ Row</button><button class="sm" data-a="slot-" data-t="${t.id}" ${(t.slots||6)<=Math.max(6,t.rows.length)?'disabled':''}>− Row</button><span>${t.slots||6} of 10 rows</span></div>`;
- const ib=t.intern?`<div class="ib2"><b>Internship summer.</b>${t.rows.length?` <span style="color:var(--err)">${esc(P.summer?.internshipRule||'')} Move these courses.</span>`:' Keep this summer free of summer-school courses.'}</div>`:'';
+ const ib=loadWarn(t,s)+(t.intern?`<div class="ib2"><b>Internship summer.</b>${t.rows.length?` <span style="color:var(--err)">${esc(P.summer?.internshipRule||'')} Move these courses.</span>`:' Keep this summer free of summer-school courses.'}</div>`:'');
  return `<section class="term ${t.t} ${ex?'exchange':t.st}${sel?' sel':''}" data-t="${t.id}"><div class="th" data-a="sel" data-t="${t.id}"><div><h3>${esc(label(t))}</h3><p>${esc(sub)}${sel?' · adding here':''}</p></div><div class="tact">${btns}</div></div>${basis}${ib}
  <table><thead><tr><th>Code</th><th>Course</th>${P.credits?'<th class="n">Credits</th>':''}<th class="n">ECTS</th><th>Grade</th><th><span hidden>Actions</span></th></tr></thead><tbody>${rows}${empties}</tbody></table>
  <div class="tf">${P.credits?`<span><b>${s.cr}</b>credits</span>`:''}<span><b>${s.ec}</b>ECTS</span><span>completed ${P.credits?s.cc+' | ':''}${s.ce}</span>${showG?`<span class="g">${gt[0]} <b>${f2(s.yno)}</b></span><span class="g">${gt[1]} <b>${f2(s.gno)}</b></span>`:''}</div>${rc}</section>`;
