@@ -9,6 +9,7 @@
  "credits": true,
  "creditName": "IZTECH credits",
  "maxSemesters": 14,
+ "load": {"summer": {"courses": 3}},
  "offering": {"kinds": ["req"], "note": "Required courses in odd semesters run in fall, even semesters in spring."},
  "grades": {
   "points": {"AA": 4, "BA": 3.5, "BB": 3, "CB": 2.5, "CC": 2, "DC": 1.5, "DD": 1, "FD": 0.5, "FF": 0, "NA": 0},
